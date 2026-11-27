@@ -39,9 +39,37 @@
         return hasTooFewSeeds(node) || hasBlockedTitleWord(node);
     }
 
-    // Возвращает true, если что-то удалили
+    function destroyNode(node) {
+        // Делаем элемент неактивным, даже если он остался в старой коллекции
+        node.classList.remove('selector', 'focus', 'hover');
+
+        try {
+            if (window.$) $(node).off().find('*').off();
+        } catch (e) {}
+
+        if (node.parentNode) node.parentNode.removeChild(node);
+    }
+
+    var rebuildTimer = null;
+
+    // Заставляем текущий контроллер заново собрать коллекцию элементов
+    function rebuildCollection() {
+        clearTimeout(rebuildTimer);
+
+        rebuildTimer = setTimeout(function () {
+            try {
+                if (!window.Lampa || !Lampa.Controller) return;
+
+                var enabled = Lampa.Controller.enabled();
+                if (enabled && enabled.name) {
+                    Lampa.Controller.toggle(enabled.name);
+                }
+            } catch (e) {}
+        }, 30);
+    }
+
     function processRoot(root) {
-        if (!root || root.nodeType !== 1) return false;
+        if (!root || root.nodeType !== 1) return;
 
         var items = [];
 
@@ -51,43 +79,17 @@
             items.push.apply(items, root.querySelectorAll('.torrent-item'));
         }
 
-        var removedFrom = null;
+        var removed = false;
 
         items.forEach(function (node) {
             if (!node.parentNode) return;
             if (!shouldRemove(node)) return;
 
-            removedFrom = node.parentNode;
-            node.parentNode.removeChild(node);
+            destroyNode(node);
+            removed = true;
         });
 
-        if (removedFrom) refreshFocus(removedFrom);
-
-        return !!removedFrom;
-    }
-
-    var focusTimer = null;
-
-    // Обновляем коллекцию контроллера, чтобы пульт не ссылался на удалённые элементы
-    function refreshFocus(parent) {
-        clearTimeout(focusTimer);
-
-        focusTimer = setTimeout(function () {
-            try {
-                if (!window.Lampa || !Lampa.Controller) return;
-
-                var scope = parent.closest('.explorer__files-body, .torrent-list') || parent;
-                if (!scope.isConnected) return;
-
-                var first = scope.querySelector('.selector');
-                if (!first) return;
-
-                var collection = window.$ ? $(scope) : scope;
-
-                Lampa.Controller.collectionSet(collection);
-                Lampa.Controller.collectionFocus(first, collection);
-            } catch (e) {}
-        }, 50);
+        if (removed) rebuildCollection();
     }
 
     function start() {
@@ -95,9 +97,7 @@
 
         var observer = new MutationObserver(function (mutations) {
             mutations.forEach(function (mutation) {
-                mutation.addedNodes.forEach(function (node) {
-                    processRoot(node);
-                });
+                mutation.addedNodes.forEach(processRoot);
             });
         });
 
@@ -118,7 +118,7 @@
         Lampa.Manifest.plugins.hide_filtered_torrents = {
             type: 'other',
             name: 'Torrent filters',
-            version: '1.3.0',
+            version: '1.4.0',
             description: 'Удаляет торренты по числу сидов и словам в названии'
         };
     }
