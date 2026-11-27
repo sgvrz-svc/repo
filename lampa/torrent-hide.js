@@ -2,7 +2,6 @@
     'use strict';
 
     var PLUGIN_ID = 'hide_filtered_torrents';
-    var HIDDEN_CLASS = 'hide-filtered-torrents';
 
     var MIN_SEEDS = 5;
 
@@ -14,15 +13,6 @@
         'TS-Rip',
         'CAM-Rip'
     ];
-
-    function addStyle() {
-        if (document.getElementById(PLUGIN_ID + '-style')) return;
-
-        var style = document.createElement('style');
-        style.id = PLUGIN_ID + '-style';
-        style.textContent = '.' + HIDDEN_CLASS + ' { display: none !important; }';
-        document.head.appendChild(style);
-    }
 
     function getNode(event) {
         var item = event && (event.item || event.element);
@@ -44,12 +34,12 @@
             '.torrent-item__title, .torrent-item__name'
         );
 
-        var title = titleElement
+        var title = (titleElement
             ? titleElement.textContent || ''
-            : node.textContent || '';
+            : node.textContent || '').toLowerCase();
 
         return BLOCKED_TITLE_WORDS.some(function (word) {
-            return title.indexOf(word) !== -1;
+            return title.indexOf(word.toLowerCase()) !== -1;
         });
     }
 
@@ -67,15 +57,26 @@
         if (!node || !node.classList ||
             !node.classList.contains('torrent-item')) return;
 
-        var shouldHide =
-            hasTooFewSeeds(node) ||
-            hasBlockedTitleWord(node);
+        if (hasTooFewSeeds(node) || hasBlockedTitleWord(node)) {
+            // Если элемент в фокусе контроллера — сдвигаем фокус на соседа,
+            // чтобы навигация пультом не «зависла».
+            var next = node.nextElementSibling || node.previousElementSibling;
 
-        node.classList.toggle(HIDDEN_CLASS, shouldHide);
+            if (node.parentNode) node.parentNode.removeChild(node);
+
+            if (next && window.Lampa && Lampa.Controller &&
+                typeof Lampa.Controller.collectionFocus === 'function' &&
+                node.classList.contains('focus')) {
+                try { Lampa.Controller.collectionFocus(next, next.parentNode); } catch (e) {}
+            }
+        }
     }
 
     function updateExistingItems() {
-        var items = document.querySelectorAll('.torrent-list .torrent-item');
+        // Берём статичный список (Array.from / slice), т.к. удаляем элементы по ходу
+        var items = Array.prototype.slice.call(
+            document.querySelectorAll('.torrent-list .torrent-item')
+        );
 
         for (var i = 0; i < items.length; i++) {
             updateItem(items[i]);
@@ -83,7 +84,6 @@
     }
 
     function init() {
-        addStyle();
         updateExistingItems();
 
         Lampa.Listener.follow('torrent', function (event) {
@@ -97,8 +97,8 @@
     Lampa.Manifest.plugins[PLUGIN_ID] = {
         type: 'other',
         name: 'Torrent filters',
-        version: '1.1.0',
-        description: 'Скрывает торренты по числу сидов и словам в названии'
+        version: '1.2.0',
+        description: 'Удаляет торренты по числу сидов и словам в названии'
     };
 
     if (window.appready) {
