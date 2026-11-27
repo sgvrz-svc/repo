@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "domain_suffix": [
+        "max.ru",
+        "oneme.ru",
+        "gu-st.ru",
+        "gosuslugi.ru",
+        "nalog.ru",
+        "gov.ru",
+        "edu.ru",
+        "gov71.ru",
+        "edu71.ru",
+        "wb.ru",
+        "wildberries.ru",
+        "ozon.ru",
+        "ozone.ru",
+        "ozonusercontent.com",
+        "dl.delivery.mp.microsoft.com",
+        "updates.cdn-apple.com"
+      ]
+    }
+  ]
+}
