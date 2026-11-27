@@ -44,6 +44,9 @@
         },
         '.wrap__content': {
             'padding-top': '0'
+        },
+        '.card.focus .card__view::after, .card.hover .card__view::after': {
+            'border-color': ACCENT
         }
     };
 
