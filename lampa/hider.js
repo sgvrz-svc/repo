@@ -34,25 +34,45 @@
         }
     ];
 
-    function focusFirstAvailable(root) {
-        const scope = root && root.isConnected ? root : document.body;
+    // Делаем элемент (и всё внутри) неактивным для контроллера и удаляем
+    function destroyNode(target) {
+        const nodes = [target].concat(Array.from(target.querySelectorAll('*')));
 
-        const first = Array.from(scope.querySelectorAll('.selector')).find(function (element) {
-            return (
-                element.getClientRects().length > 0 &&
-                element.getAttribute('aria-disabled') !== 'true' &&
-                !element.disabled
-            );
+        nodes.forEach(function (node) {
+            node.classList.remove('selector', 'focus', 'hover');
         });
 
-        if (!first || !window.Lampa || !Lampa.Controller) return;
+        try {
+            if (window.$) {
+                const $target = $(target);
+                $target.find('*').off();
+                $target.off();
+            }
+        } catch (e) {}
 
-        const collection = window.$ ? $(scope) : scope;
-
-        Lampa.Controller.collectionSet(collection);
-        Lampa.Controller.collectionFocus(first, collection);
+        target.remove();
     }
 
+    let rebuildTimer = null;
+
+    // Заставляем активный контроллер заново собрать коллекцию элементов
+    function rebuildCollection() {
+        clearTimeout(rebuildTimer);
+
+        rebuildTimer = setTimeout(function () {
+            try {
+                if (!window.Lampa || !Lampa.Controller) return;
+
+                const enabled = Lampa.Controller.enabled();
+
+                if (enabled && enabled.name) {
+                    Lampa.Controller.toggle(enabled.name);
+                }
+            } catch (e) {}
+        }, 30);
+    }
+
+    // Возвращает true, если что-то удалили
     function processContainer(container, rule) {
         const selector = rule.elements
             .map(function (className) {
@@ -68,8 +88,8 @@
 
         elements.push(...container.querySelectorAll(selector));
 
-        let focusRoot = null;
-        let removed = false;
+        // Сначала собираем цели без дублей, потом удаляем
+        const targets = new Set();
 
         elements.forEach(function (element) {
             let target = element;
@@ -87,20 +107,26 @@
                 return;
             }
 
-            focusRoot = target.parentElement;
-            target.remove();
+            targets.add(target);
+        });
+
+        let removed = false;
+
+        targets.forEach(function (target) {
+            // Мог уже удалиться вместе с родителем, удалённым ранее
+            if (!target.isConnected) return;
+
+            destroyNode(target);
             removed = true;
         });
 
-        if (removed) {
-            requestAnimationFrame(function () {
-                focusFirstAvailable(focusRoot);
-            });
-        }
+        return removed;
     }
 
     function process(root) {
         if (!root || root.nodeType !== 1) return;
+
+        let removedAny = false;
 
         rules.forEach(function (rule) {
             const containerSelector = '.' + CSS.escape(rule.container);
@@ -118,9 +144,12 @@
             });
 
             containers.forEach(function (container) {
-                processContainer(container, rule);
+                if (!container.isConnected) return;
+                if (processContainer(container, rule)) removedAny = true;
             });
         });
+
+        if (removedAny) rebuildCollection();
     }
 
     function start() {
