@@ -3,7 +3,7 @@
 
     var PLUGIN_ID = 'hide_filtered_torrents';
 
-    var MIN_SEEDS = 5;
+    var MIN_SEEDS = 5000;
 
     // Словарь запрещённых фрагментов в названии.
     // Сравнение выполняется без учёта регистра.
