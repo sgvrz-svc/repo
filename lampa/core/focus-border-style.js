@@ -9,6 +9,10 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
+    '.torrent-item.focus::after': {
+        border: 'none'
+    }
+
     .torrent-item.selector.focus,
     .torrent-serial.selector.focus,
     .torrent-file.selector.focus {
@@ -17,7 +21,7 @@
         filter: none !important;
         mix-blend-mode: normal !important;
     }
-    
+
     .card.focus .card__view::after,
     .card.hover .card__view::after,
     .selector.focus::after {
@@ -25,6 +29,6 @@
         box-shadow: none !important;
     }
     `;
-
+    
     (document.head || document.documentElement).appendChild(style);
 })();
