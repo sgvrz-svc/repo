@@ -9,15 +9,12 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-    '.torrent-item.focus::after',
+    .torrent-item.focus::after,
     .torrent-item.selector.focus,
     .torrent-serial.selector.focus,
     .torrent-file.selector.focus {
         border: none;
         box-shadow: 0 0 0 0.25em ${accent} !important;
-        opacity: 1 !important;
-        filter: none !important;
-        mix-blend-mode: normal !important;
     }
 
     .card.focus .card__view::after,
