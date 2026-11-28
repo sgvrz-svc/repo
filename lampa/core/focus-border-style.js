@@ -11,14 +11,11 @@
     style.textContent = `
         .torrent-item.selector.focus,
         .torrent-serial.selector.focus,
-        .torrent-file.selector.focus {
-            box-shadow: 0 0 0 0.3em ${accent} !important;
-        }
-
+        .torrent-file.selector.focus,
         .card.focus .card__view::after,
         .card.hover .card__view::after,
         .selector.focus::after {
-            box-shadow: 0 0 0 0.3em ${accent} !important;
+            box-shadow: ${accent} !important;
         }
     `;
 
