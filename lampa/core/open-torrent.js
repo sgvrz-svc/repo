@@ -2,25 +2,25 @@
     if (!window.Lampa || !Lampa.Activity || window.skipDescriptionTorrentsLoaded) return;
     window.skipDescriptionTorrentsLoaded = true;
 
-    const WATCH_SELECTOR = '.view--online, .view--torrent';
+    const WATCH_SELECTOR = '.button--play, .view--online, .view--torrent';
 
     const SHOW_CARD = new URL(document.currentScript.src).searchParams.get('show_card') === 'true';
 
     const originalPush = Lampa.Activity.push;
 
-    function buildTorrentsActivity(movie) {
-        const originalTitle = movie.original_title || movie.original_name || movie.title || movie.name || '';
-        const localTitle = movie.title || movie.name || originalTitle;
+    function buildTorrentsActivity(movie, page) {
+        const originalTitle = movie.original_title || movie.title || '';
+        const localTitle = movie.title || originalTitle;
 
         return {
             url: '',
             title: 'Торренты',
             component: 'torrents',
-            search: localTitle,
+            search: originalTitle,
             search_one: localTitle,
             search_two: originalTitle,
             movie: movie,
-            page: 1
+            page: page || 1
         };
     }
 
@@ -29,7 +29,7 @@
             return originalPush.apply(this, arguments);
         }
 
-        return originalPush.call(this, buildTorrentsActivity(activity.card));
+        return originalPush.call(this, buildTorrentsActivity(activity.card, activity.page));
     };
 
     Lampa.Listener.follow('full', function (e) {
@@ -38,12 +38,19 @@
         const movie = e.data && (e.data.movie || e.data.card);
         if (!movie) return;
 
-        e.object.activity.render().find(WATCH_SELECTOR)
-            .unbind('hover:enter click')
-            .on('hover:enter click', function (ev) {
-                ev.preventDefault();
-                ev.stopImmediatePropagation();
-                originalPush.call(Lampa.Activity, buildTorrentsActivity(movie));
-            });
+        const render = e.object.activity.render();
+
+        function bind() {
+            render.find(WATCH_SELECTOR)
+                .unbind('hover:enter click')
+                .on('hover:enter click', function (ev) {
+                    ev.preventDefault();
+                    ev.stopImmediatePropagation();
+                    originalPush.call(Lampa.Activity, buildTorrentsActivity(movie));
+                });
+        }
+
+        bind();
+        setTimeout(bind, 300);
     });
 })();
