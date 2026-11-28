@@ -12,11 +12,10 @@
         '.torrent-file.selector.focus {',
         '    box-shadow: 0 0 0 0.3em ' + ACCENT + ' !important;',
         '}',
-        '',
         '.card.focus .card__view::after,',
         '.card.hover .card__view::after,',
         '.selector.focus::after {',
-        '    box-shadow: 0 0 0 0.3em ' + ACCENT + ' !important;',
+        '    box-shadow: ' + ACCENT + ' !important;',
         '}'
     ].join('\n');
 
