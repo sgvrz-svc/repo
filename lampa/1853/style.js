@@ -16,7 +16,7 @@
         '.card.focus .card__view::after,',
         '.card.hover .card__view::after,',
         '.selector.focus::after {',
-        '    box-shadow: 0 0 0 0.0em ' + ACCENT + ' !important;',
+        '    box-shadow: 0 0 0 0.3em ' + ACCENT + ' !important;',
         '}'
     ].join('\n');
 
