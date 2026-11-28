@@ -8,19 +8,19 @@
 
     const originalPush = Lampa.Activity.push;
 
-    function buildTorrentsActivity(movie, page) {
-        const originalTitle = movie.original_title || movie.title || '';
-        const localTitle = movie.title || originalTitle;
+    function buildTorrentsActivity(movie) {
+        const originalTitle = movie.original_title || movie.original_name || movie.title || movie.name || '';
+        const localTitle = movie.title || movie.name || originalTitle;
 
         return {
             url: '',
             title: 'Торренты',
             component: 'torrents',
-            search: originalTitle,
+            search: localTitle,
             search_one: localTitle,
             search_two: originalTitle,
             movie: movie,
-            page: page || 1
+            page: 1
         };
     }
 
@@ -29,7 +29,7 @@
             return originalPush.apply(this, arguments);
         }
 
-        return originalPush.call(this, buildTorrentsActivity(activity.card, activity.page));
+        return originalPush.call(this, buildTorrentsActivity(activity.card));
     };
 
     Lampa.Listener.follow('full', function (e) {
