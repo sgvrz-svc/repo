@@ -9,10 +9,7 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-    '.torrent-item.focus::after': {
-        border: none;
-    }
-
+    '.torrent-item.focus::after',
     .torrent-item.selector.focus,
     .torrent-serial.selector.focus,
     .torrent-file.selector.focus {
@@ -26,7 +23,6 @@
     .card.focus .card__view::after,
     .card.hover .card__view::after,
     .selector.focus::after {
-        border: none;
         border-color: ${accent} !important;
         box-shadow: none !important;
     }
