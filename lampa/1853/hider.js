@@ -16,16 +16,6 @@
         rebuildDelay: 30
     };
 
-    const STYLE_ID = 'lampa-fix-header';
-    const style = document.createElement('style');
-    style.id = STYLE_ID;
-    style.textContent = `
-        .wrap__content: {
-            padding-top: 0
-        }
-    `;
-
-    (document.head || document.documentElement).appendChild(style);
     // container — класс контейнера, внутри которого ищем.
     // elements  — классы, которые должны быть у элемента одновременно.
     // level     — на сколько уровней вверх подняться перед удалением
