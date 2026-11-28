@@ -44,7 +44,6 @@
     function clean(root, state) {
         if (!root || root.nodeType !== 1) return;
 
-        // сам узел
         if (root.matches && (root.matches(ATTR_SEL) && attrHit(root) || root.matches(TEXT_SEL) && textHit(root))) {
             return kill(root, state);
         }
@@ -78,7 +77,6 @@
     }
 
     function addStyle() {
-        // страховка: пока узел не удалён, он не виден
         var s = document.createElement('style');
         s.textContent = [
             '.settings-folder[data-component*="shot" i]',
@@ -92,26 +90,22 @@
     function start() {
         addStyle();
 
-        // перехват открытия Shots
         var push = Lampa.Activity.push;
         Lampa.Activity.push = function (params) {
             if (params && (RE.test(params.component || '') || RE.test(params.url || ''))) return;
             return push.apply(this, arguments);
         };
 
-        // настройки: чистим сразу при открытии, до показа
         try {
             Lampa.Settings.listener.follow('open', function (e) {
                 if (e && e.body) run(e.body[0] || e.body);
             });
         } catch (e) {}
 
-        // карточка фильма
         Lampa.Listener.follow('full', function (e) {
             if (e.type == 'complite') run(e.object.activity.render()[0] || e.object.activity.render());
         });
 
-        // без debounce: колбэк MutationObserver идёт до отрисовки кадра
         new MutationObserver(function (muts) {
             for (var i = 0; i < muts.length; i++) {
                 var added = muts[i].addedNodes;
