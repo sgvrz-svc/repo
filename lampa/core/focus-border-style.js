@@ -15,7 +15,7 @@
         .card.focus .card__view::after,
         .card.hover .card__view::after,
         .selector.focus::after {
-            box-shadow: ${accent} !important;
+            box-color: ${accent} !important;
         }
     `;
 
