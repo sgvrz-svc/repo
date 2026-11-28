@@ -10,12 +10,11 @@
     style.id = STYLE_ID;
     style.textContent = `
     .torrent-item.selector.focus,
-    .torrent-serial.selector.focus,
-    .torrent-file.selector.focus {
-        border-color: ${accent} !important;
-        box-shadow: none !important;
+    .torrent-serial.selector.focus {
+        box-shadow: 0 0 0 0.25em ${accent} !important;
     }
-
+    
+    .torrent-file.selector.focus
     .card.focus .card__view::after,
     .card.hover .card__view::after,
     .selector.focus::after {
