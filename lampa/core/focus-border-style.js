@@ -10,11 +10,14 @@
     style.id = STYLE_ID;
     style.textContent = `
     .torrent-item.selector.focus,
-    .torrent-serial.selector.focus {
+    .torrent-serial.selector.focus,
+    .torrent-file.selector.focus {
         box-shadow: 0 0 0 0.25em ${accent} !important;
+        opacity: 1 !important;
+        filter: none !important;
+        mix-blend-mode: normal !important;
     }
     
-    .torrent-file.selector.focus
     .card.focus .card__view::after,
     .card.hover .card__view::after,
     .selector.focus::after {
