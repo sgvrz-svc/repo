@@ -14,7 +14,7 @@
     .torrent-file.selector.focus,
     .torrent-serial.selector.focus {
         border: none;
-        box-shadow: 0 0 0 0.25em ${accent} !important;
+        box-shadow: 0 0 0 0.3em ${accent} !important;
     }
 
     .card.focus .card__view::after,
