@@ -1,7 +1,7 @@
 (function () {
     const SHOW_CARD = true;
 
-    const coreUrl = new URL('../core/tor.js', document.currentScript.src);
+    const coreUrl = new URL('../core/open-torrent.js', document.currentScript.src);
     coreUrl.searchParams.set('show_card', SHOW_CARD);
 
     const script = document.createElement('script');
