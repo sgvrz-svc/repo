@@ -1,0 +1,10 @@
+(function () {
+    const SHOW_CARD = true;
+
+    const coreUrl = new URL('../core/tor.js', document.currentScript.src);
+    coreUrl.searchParams.set('show_card', SHOW_CARD);
+
+    const script = document.createElement('script');
+    script.src = coreUrl.href;
+    document.head.appendChild(script);
+})();
