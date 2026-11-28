@@ -1,0 +1,10 @@
+(function () {
+    const ACCENT = 'rgb(0, 255, 0)';
+
+    const coreUrl = new URL('../core/style.cs', document.currentScript.src);
+    coreUrl.searchParams.set('accent', ACCENT);
+
+    const script = document.createElement('script');
+    script.src = coreUrl.href;
+    document.head.appendChild(script);
+})();
