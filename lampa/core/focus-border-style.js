@@ -12,10 +12,8 @@
     .torrent-item.selector.focus,
     .torrent-serial.selector.focus,
     .torrent-file.selector.focus {
-        box-shadow: 0 0 0 0.3em ${accent} !important;
-        opacity: 1 !important;
-        filter: none !important;
-        mix-blend-mode: normal !important;
+        border-color: ${accent} !important;
+        box-shadow: none !important;
     }
 
     .card.focus .card__view::after,
@@ -23,9 +21,6 @@
     .selector.focus::after {
         border-color: ${accent} !important;
         box-shadow: none !important;
-        opacity: 1 !important;
-        filter: none !important;
-        mix-blend-mode: normal !important;
     }
     `;
 
