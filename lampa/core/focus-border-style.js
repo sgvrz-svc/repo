@@ -11,8 +11,8 @@
     style.textContent = `
     .torrent-item.focus::after,
     .torrent-item.selector.focus,
-    .torrent-serial.selector.focus,
-    .torrent-file.selector.focus {
+    .torrent-file.selector.focus,
+    .torrent-serial.selector.focus {
         border: none;
         box-shadow: 0 0 0 0.25em ${accent} !important;
     }
