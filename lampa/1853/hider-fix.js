@@ -6,10 +6,10 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-        .wrap__content: {
-            padding-top: 0;
+        .wrap__content {
+            padding-top: 0 !important;
         }
     `;
-    
+
     (document.head || document.documentElement).appendChild(style);
 })();
