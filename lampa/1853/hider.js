@@ -24,6 +24,7 @@
         { container: 'head',                 elements: ['head__body'],                level: 0 },
         { container: 'menu',                 elements: ['menu__split'],               level: 0 },
         { container: 'menu',                 elements: ['menu__case', 'nosort'],      level: 0 },
+        { container: 'explorer-card',        elements: ['explorer-card__head'],       level: 0 },
         { container: 'explorer__files',      elements: ['explorer__files-head'],      level: 0 },
         { container: 'explorer__files-body', elements: ['empty'],                     level: -1 },
         { container: 'torrent-list',         elements: ['watched-history', 'selector'], level: 0 }
