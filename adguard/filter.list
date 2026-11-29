@@ -1,5 +1,5 @@
 ! Title: SGVRZ Filter
-! Version: 26.3
+! Version: 26.4
 
 #footer
 .copyright
@@ -27,6 +27,7 @@ ya.*,yandex.*###gptTutorEntry
 ##[data-fast-name*="adv"]
 ##[data-fast-name*="adv_block"]
 
+
 ##.smartbanner
 ##.smart-banner
 ##.smart-app-banner
@@ -45,6 +46,8 @@ ya.*,yandex.*###gptTutorEntry
 ###ageVerificationOverlay
 ###age-verification-wrapper
 ###age-verification-container
+##ndw-warranty-info
+##.ndw-drag-panel__footer
 
 duckduckgo.com##.set-browser-promo
 duckduckgo.com##.set-browser-promo-mobile
