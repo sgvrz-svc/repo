@@ -22,6 +22,7 @@ DOMAIN-WILDCARD,*firebaselogging*
 DOMAIN-WILDCARD,*firebaseremoteconfig*
 
 DOMAIN-WILDCARD,*siri*apple*
+DOMAIN-WILDCARD,*health*apple*
 DOMAIN-WILDCARD,*experiments*apple*
 
 DOMAIN-WILDCARD,*tips*2gis*
