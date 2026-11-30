@@ -4,7 +4,7 @@
     red: '#FF3B30',
     orange: '#FF9500',
     yellow: '#FFCC00',
-    green: '#34C759',
+    green: '#00dd37',
     blue: '#007AFF',
     white: '#EBEBF5'
   };
@@ -13,7 +13,7 @@
   var TH = {
     seeds: { danger_below: 5, good_from: 10, top_from: 20 },
     bitrate: { warn_from: 50, orange_from: 75, danger_from: 100 },
-    size: { mid_from_gb: 50, high_from_gb: 100, top_from_gb: 200 },
+    size: { mid_from_gb: 5, high_from_gb: 10, top_from_gb: 25 },
     peers: { high_from: 10 }
   };
 
