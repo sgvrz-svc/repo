@@ -4,7 +4,7 @@
     if (window.plugin_focus_fix) return;
     window.plugin_focus_fix = true;
 
-    var log = ;
+    var log = [];
     var LOG_LIMIT = 300;
     var lastRestore = 0;
     var domTimer = null;
@@ -32,11 +32,11 @@
 
     function focusInfo() {
         try {
-            var f = \$('body').find('.selector.focus').filter(':visible').first();
+            var f = $('body').find('.selector.focus').filter(':visible').first();
             if (!f.length) return 'фокуса нет';
             var cls = String(f.attr('class') || '')
                 .replace(/selector|focus/g, '').replace(/\s+/g, ' ').trim();
-            var r = f.getBoundingClientRect();
+            var r = f[0].getBoundingClientRect();
             return cls.slice(0, 50) + ' rect(' + Math.round(r.left) + ',' +
                 Math.round(r.top) + ' → ' + Math.round(r.right) + ',' + Math.round(r.bottom) + ')';
         } catch (e) { return '?'; }
@@ -44,19 +44,17 @@
 
     function focusLost() {
         try {
-            var f = \$('body').find('.selector.focus').filter(':visible');
+            var f = $('body').find('.selector.focus').filter(':visible');
             if (!f.length) {
-                return \$('body').find('.selector:visible').length > 0;
+                return $('body').find('.selector:visible').length > 0;
             }
-            var r = f.getBoundingClientRect();
+            var r = f[0].getBoundingClientRect();
             var m = 150; // допуск на анимации
-            // Фокус за пределами экрана
             if (r.left < -m || r.top < -m ||
                 r.right > window.innerWidth + m || r.bottom > window.innerHeight + m) {
                 return true;
             }
-            // Фокус не в самой верхней активности
-            var acts = \$('body').find('.activity');
+            var acts = $('body').find('.activity');
             if (acts.length > 1) {
                 var mine = f.first().closest('.activity');
                 if (mine.length && !mine.is(acts.last())) return true;
@@ -66,18 +64,18 @@
     }
 
     function modalOnScreen() {
-        try { return \$('body').find('.modal').filter(':visible').length > 0; }
+        try { return $('body').find('.modal').filter(':visible').length > 0; }
         catch (e) { return false; }
     }
 
     function doRestore(reason) {
-        if (!window.Lampa || !window.\$) return;
+        if (!window.Lampa || !window.$) return;
         if (!focusLost()) return;
 
         var en = null;
         try { en = Lampa.Controller.enabled(); } catch (e) {}
 
-        // 1. Если застрял modal, а окна нет — закрываем его
+        // застрявший modal: окна на экране нет — закрываем штатно
         if (en && en.name === 'modal' && !modalOnScreen()) {
             push('restore', 'застрял modal, закрываем', true);
             try { Lampa.Modal.close(); } catch (e) {}
@@ -85,14 +83,12 @@
             try { en = Lampa.Controller.enabled(); } catch (e) {}
         }
 
-        // 2. ГЛАВНОЕ ИЗМЕНЕНИЕ: вместо попыток вернуть "как было",
-        // мы просто уходим в menu. Это гарантированно рабочий фокус.
-        // Пользователь сам сделает шаг вперёд, когда будет готов.
+        // фокус потерян или уехал за экран — уходим в menu,
+        // там фокус гарантированно есть
         if (en && en.name !== 'menu') {
             push('restore', 'фокус потерян/за экраном, переходим в menu', true);
             try { Lampa.Controller.toggle('menu'); } catch (e) {}
-            
-            // Даём время на переключение и перерисовку
+
             setTimeout(function () {
                 if (!focusLost()) {
                     push('restore', 'ОК: фокус восстановлен в menu', true);
@@ -103,7 +99,6 @@
             return;
         }
 
-        // Если мы уже в menu и фокус всё равно потерян — это крайний случай
         push('restore', 'НЕ ВОССТАНОВЛЕНО: критическая потеря фокуса', true);
     }
 
