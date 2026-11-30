@@ -1,23 +1,21 @@
 (function () {
     'use strict';
 
-    // защита от повторной загрузки
     if (window.plugin_focus_fix) return;
     window.plugin_focus_fix = true;
 
     var lastFocused = null;
 
-    // все видимые элементы, доступные для фокуса
     function visibleSelectors() {
         return $('body').find('.selector:visible');
     }
 
-    // фокус потерян, если ни один видимый .selector не имеет .focus
+    // фокус потерян: среди видимых селекторов нет ни одного с классом .focus
     function focusLost() {
         return visibleSelectors().filter('.focus').length === 0;
     }
 
-    // не лезем, когда активен плеер или экранный ввод — там своя логика фокуса
+    // не лезем в плеер и экранный ввод — там своя логика фокуса
     function skipZone() {
         var en = Lampa.Controller.enabled();
         if (!en || !en.name) return false;
@@ -42,13 +40,12 @@
 
     function restore() {
         if (!window.Lampa || !window.$) return;
-        if (focusLost() === false || skipZone()) return;
+        if (!focusLost() || skipZone()) return;
 
-        // 1) возвращаем фокус на последний активный элемент, если он ещё на экране
+        // 1) возвращаем фокус туда, где он стоял в последний раз
         if (lastFocused && tryFocus(lastFocused)) return;
 
-        // 2) перезапускаем активный контроллер — он сам пересоберёт коллекцию
-        //    и поставит фокус на целевой элемент
+        // 2) перезапускаем активный контроллер — он пересоберёт экран
         var en = Lampa.Controller.enabled();
         if (en && en.controller && typeof en.controller.toggle === 'function') {
             try {
@@ -57,42 +54,42 @@
             } catch (e) {}
         }
 
-        // 3) крайний случай — фокус на первый видимый .selector
+        // 3) крайний случай — первый видимый селектор на экране
         tryFocus(visibleSelectors().eq(0));
     }
 
-    // запоминаем, где фокус стоял в последний раз
+    // запоминаем последний фокус
     $('body').on('hover:focus', function (e) {
         var el = $(e.target).closest('.selector');
         if (el.length) lastFocused = el;
     });
 
-    // перехватываем пульт/клавиатуру в фазе захвата — раньше обработчика Lampa.
-    // восстанавливаем фокус синхронно, и уже это же нажатие
-    // двигает фокус дальше по восстановленному элементу
+    // === ГЛАВНОЕ ИЗМЕНЕНИЕ: перехват ВСЕХ навигационных клавиш, включая «Назад» ===
+    var navCodes = [13, 37, 38, 39, 40, 8, 27, 4, 461, 10009, 166];
+
     document.addEventListener('keydown', function (e) {
-        var codes = [13, 37, 38, 39, 40]; // Enter + стрелки
-        if (codes.indexOf(e.keyCode) === -1 || e.repeat) return;
+        if (navCodes.indexOf(e.keyCode) === -1 || e.repeat) return;
+        // восстанавливаем фокус синхронно — текущее нажатие
+        // продолжит работать уже по восстановленному элементу
         restore();
     }, true);
 
-    // после каждого открытия экрана даём Lampa время дорисовать всё,
-    // и проверяем, не потерялся ли фокус сам
-    function scheduleRestore(delay) {
-        setTimeout(restore, delay);
-    }
+    // === наблюдатель: следим за DOM вместо таймеров ===
+    // когда Lampa дорисовывает экран или удаляет старый, мы видим это сразу
+    var observer = new MutationObserver(function () {
+        restore();
+    });
 
     function start() {
-        // проверка на старте приложения — ваш основной случай
-        scheduleRestore(500);
-        scheduleRestore(1500);
-        scheduleRestore(3000);
-
-        // и после каждой смены экрана
-        Lampa.Listener.follow('activity', function () {
-            scheduleRestore(300);
-            scheduleRestore(800);
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class']
         });
+
+        // страховка от скрытых экранов: раз в секунду тихая проверка
+        setInterval(restore, 1000);
     }
 
     if (window.appready) {
