@@ -36,7 +36,7 @@
         { container: 'head__actions',        elements: ['full--screen'],              level: 0  },
         { container: 'head__actions',        elements: ['notice--icon'],              level: 0  },
         // { container: 'torrent-item',         elements: ['torrent-item__size'],        level: 0  },
-        // { container: 'torrent-item',         elements: ['torrent-item__grabs'],       level: 0  },
+        { container: 'torrent-item',         elements: ['torrent-item__grabs'],       level: 0  },
         { container: 'torrent-list',         elements: ['watched-history'],           level: 0  },
         { container: 'items-line__title',    text: ['Комментарии'],                   level: -2 },
         { container: 'items-line__title',    text: ['Метаданные'],                    level: -2 },
