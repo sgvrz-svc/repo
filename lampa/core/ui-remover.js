@@ -191,10 +191,33 @@
     let rebuildTimer = null;
 
     // Просим активный контроллер заново собрать коллекцию элементов
+    let rebuildTimer = null;
+
+    // Пересчёт слоёв и размеров после удаления элементов
+    function refreshLayout() {
+        try {
+            if (window.Lampa && Lampa.Layer) {
+                if (Lampa.Layer.update) Lampa.Layer.update();
+
+                const active = Lampa.Activity && Lampa.Activity.active();
+                if (Lampa.Layer.visible && active && active.activity) {
+                    Lampa.Layer.visible(active.activity.render());
+                }
+            }
+        } catch (e) { }
+
+        try {
+            window.dispatchEvent(new Event('resize'));
+        } catch (e) { }
+    }
+
+    // Просим Lampa пересчитать раскладку и заново собрать коллекцию элементов
     function scheduleRebuild() {
         clearTimeout(rebuildTimer);
 
         rebuildTimer = setTimeout(function () {
+            refreshLayout();
+
             try {
                 const controller = window.Lampa && Lampa.Controller;
                 const enabled = controller && controller.enabled();
