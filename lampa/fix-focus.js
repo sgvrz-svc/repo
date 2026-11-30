@@ -69,6 +69,30 @@
         catch (e) { return false; }
     }
 
+    // находим пункт «Главная» в левом меню
+    function findMainMenuItem() {
+        try {
+            var items = $('body').find('.menu .menu__item').filter(':visible');
+            if (!items.length) {
+                items = $('body').find('.menu__item').filter(':visible');
+            }
+            // сначала ищем по тексту — название берём из локализации
+            var want = '';
+            try { want = (Lampa.Lang && Lampa.Lang.translate('title_main')) || ''; } catch (e) {}
+            if (want) {
+                var found = items.filter(function () {
+                    var t = String($(this).text() || '').trim().toLowerCase();
+                    return t && t.indexOf(String(want).toLowerCase()) !== -1;
+                });
+                if (found.length) return found.first();
+            }
+            // «Главная» — первый пункт меню, берём его как запасной вариант
+            return items.first();
+        } catch (e) {
+            return null;
+        }
+    }
+
     function refocusScreen() {
         var en = null;
         try { en = Lampa.Controller.enabled(); } catch (e) {}
@@ -77,9 +101,66 @@
         }
     }
 
-    function goToMain(reason) {
-        push('restore', 'фокус потерян/за экраном, открываю главную', true);
+    // ИММИТАЦИЯ НАЖАТИЯ «Главная» в левом меню: как будто нажали вы
+    function pressMainLikeUser(reason, fallback) {
+        push('restore', 'открываю главную как по нажатию в меню', true);
 
+        // 1) открываем контроллер меню — то же, что нажатие «влево» на любом экране
+        try { Lampa.Controller.toggle('menu'); } catch (e) {
+            push('restore', 'toggle menu упал: ' + e, true);
+            fallback();
+            return;
+        }
+
+        // 2) даём меню показать себя (анимация), ставим фокус на пункт «Главная»
+        setTimeout(function () {
+            var item = findMainMenuItem();
+            if (!item || !item.length) {
+                push('restore', 'пункт Главная не найден в меню', true);
+                fallback();
+                return;
+            }
+            try { Navigator.focus(item); } catch (e) {}
+
+            // 3) enter по пункту — штатный клик по меню
+            setTimeout(function () {
+                try {
+                    var ok = false;
+                    // сначала честный enter контроллера
+                    if (Lampa.Controller.enter) {
+                        Lampa.Controller.enter();
+                        ok = true;
+                    } else {
+                        item.trigger('click');
+                        ok = true;
+                    }
+                    push('restore', 'нажатие пункта отправлено (' + (ok ? 'ok' : 'fail') + ')', false);
+                } catch (e) {
+                    push('restore', 'enter упал: ' + e, true);
+                    try { item.trigger('click'); } catch (e2) {}
+                }
+
+                // 4) даём экрану собраться и проверяем результат
+                setTimeout(function () {
+                    if (!focusLost()) {
+                        push('restore', 'ОК: главная открыта как по меню', true);
+                        return;
+                    }
+                    // возможно, экран ещё грузится — вторая проверка
+                    setTimeout(function () {
+                        if (!focusLost()) {
+                            push('restore', 'ОК: главная догрузилась', true);
+                        } else {
+                            fallback();
+                        }
+                    }, 2000);
+                }, 800);
+            }, 100);
+        }, 200);
+    }
+
+    // запасной путь: прямой push на главную с ожиданием спокойного стека
+    function goToMainDirect() {
         var active = null;
         try { active = Lampa.Activity.active(); } catch (e) {}
 
@@ -95,12 +176,10 @@
             return;
         }
 
-        // не пушим на бегу: если переход активностей был меньше секунды назад,
-        // даём стеку успокоиться — иначе главный экран стартует на рассинхроне
         var since = Date.now() - lastActivityEvent;
         if (since < 1000) {
             push('restore', 'переход ещё идёт, жду ' + (1000 - since) + ' мс', false);
-            setTimeout(function () { goToMain(reason); }, 1000 - since + 100);
+            setTimeout(goToMainDirect, 1000 - since + 100);
             return;
         }
 
@@ -110,30 +189,19 @@
                 title: (Lampa.Lang && Lampa.Lang.translate('title_main')) || 'Главная',
                 component: 'main'
             });
-            push('restore', 'push выполнен, жду отрисовку', false);
         } catch (e) {
-            push('restore', 'push упал: ' + e, true);
             hardFail('push main кинул ошибку');
             return;
         }
 
-        // первый чек — дольше, чем раньше: главный экран грузит каталоги
         setTimeout(function () {
             if (!focusLost()) {
-                push('restore', 'ОК: открыта главная', true);
+                push('restore', 'ОК: открыта главная (push)', true);
                 return;
             }
-
-            var act = null;
-            try { act = Lampa.Activity.active(); } catch (e) {}
-            push('restore', 'не собралось: ctrl: ' + enabledName() +
-                ' | активность: ' + (act && act.component ? act.component : 'нет') +
-                ' | фокус: ' + focusInfo(), true);
-
-            // второй чек: возможно, экран грузится медленно — даём ещё время
             setTimeout(function () {
                 if (!focusLost()) {
-                    push('restore', 'ОК: главная догрузилась', true);
+                    push('restore', 'ОК: главная догрузилась (push)', true);
                 } else {
                     hardFail('главная не ожила за 2,5 секунды');
                 }
@@ -141,7 +209,6 @@
         }, 600);
     }
 
-    // крайний случай: Lampa зависла целиком — перезапуск приложения
     function hardFail(why) {
         push('restore', 'НЕ ВОССТАНОВЛЕНО: ' + why, true);
         if (Lampa.Storage.get('focusfix_reload', true)) {
@@ -166,10 +233,11 @@
             push('restore', 'застрял modal, закрываем', true);
             try { Lampa.Modal.close(); } catch (e) {}
             if (!focusLost()) { push('restore', 'ОК: modal закрыт', true); return; }
-            try { en = Lampa.Controller.enabled(); } catch (e) {}
         }
 
-        goToMain(reason);
+        // основной путь — имитация нажатия «Главная» в меню;
+        // при неудаче — прямой push; при втором провале — перезагрузка
+        pressMainLikeUser(reason, goToMainDirect);
     }
 
     function restoreNow(reason) {
@@ -254,7 +322,7 @@
 
     function start() {
         observer.observe(document.body, { childList: true, subtree: true });
-        push('init', 'плагин v9 запущен', false);
+        push('init', 'плагин v10 запущен', false);
     }
 
     if (window.appready) start();
