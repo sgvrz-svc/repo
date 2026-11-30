@@ -46,7 +46,7 @@
         
         { container: 'torrent-list',         elements: ['watched-history'],           level: 0 },
 
-        { container: 'scroll__body',         elements: ['items-line', 'items-line--type-default'],           level: 0 }
+        // { container: 'scroll__body',         elements: ['items-line', 'items-line--type-default'],           level: 0 }
     ];
 
     function load(url) {
