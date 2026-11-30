@@ -5,6 +5,18 @@
     const accent = '#00FF00';
     style.id = id;
     style.textContent = `
+    .torrent-serial {
+        background: #ffffff00;
+        border: 0.4em solid #ffffff00 !important;
+    }
+        
+    .torrent-serial.focus {
+        background-color: #ffffff00;
+        border: 0.4em solid ${accent} !important;
+    }
+    
+
+
     .torrent-item.focus::after,
     .card.focus .card__view::after, .card.hover .card__view::after {
         top: -0.6em  !important;
