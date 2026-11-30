@@ -68,6 +68,53 @@
         catch (e) { return false; }
     }
 
+    // переход на главную штатным способом;
+    // если мы уже на главной — только пересобираем фокус
+    function goToMain(reason) {
+        push('restore', 'фокус потерян/за экраном, открываю главную', true);
+
+        var active = null;
+        try { active = Lampa.Activity.active(); } catch (e) {}
+
+        if (active && active.component === 'main') {
+            // уже на главной — новую активность не пушим,
+            // просто перезапускаем контроллер экрана
+            var en0 = null;
+            try { en0 = Lampa.Controller.enabled(); } catch (e) {}
+            if (en0 && en0.controller && typeof en0.controller.toggle === 'function') {
+                try { en0.controller.toggle(); } catch (e) {}
+            }
+            setTimeout(function () {
+                if (!focusLost()) {
+                    push('restore', 'ОК: фокус на главной', true);
+                } else {
+                    push('restore', 'НЕ ВОССТАНОВЛЕНО на главной — пришлите лог!', true);
+                }
+            }, 100);
+            return;
+        }
+
+        try {
+            Lampa.Activity.push({
+                url: '',
+                title: (Lampa.Lang && Lampa.Lang.translate('title_main')) || 'Главная',
+                component: 'main'
+            });
+        } catch (e) {
+            push('restore', 'ошибка push main: ' + e, true);
+            return;
+        }
+
+        // главной нужен момент, чтобы отрисоваться, — затем проверяем
+        setTimeout(function () {
+            if (!focusLost()) {
+                push('restore', 'ОК: открыта главная', true);
+            } else {
+                push('restore', 'НЕ ВОССТАНОВЛЕНО после главной — пришлите лог!', true);
+            }
+        }, 300);
+    }
+
     function doRestore(reason) {
         if (!window.Lampa || !window.$) return;
         if (!focusLost()) return;
@@ -83,23 +130,7 @@
             try { en = Lampa.Controller.enabled(); } catch (e) {}
         }
 
-        // фокус потерян или уехал за экран — уходим в menu,
-        // там фокус гарантированно есть
-        if (en && en.name !== 'menu') {
-            push('restore', 'фокус потерян/за экраном, переходим в menu', true);
-            try { Lampa.Controller.toggle('menu'); } catch (e) {}
-
-            setTimeout(function () {
-                if (!focusLost()) {
-                    push('restore', 'ОК: фокус восстановлен в menu', true);
-                } else {
-                    push('restore', 'НЕ ВОССТАНОВЛЕНО: даже в menu нет фокуса — пришлите лог!', true);
-                }
-            }, 100);
-            return;
-        }
-
-        push('restore', 'НЕ ВОССТАНОВЛЕНО: критическая потеря фокуса', true);
+        goToMain(reason);
     }
 
     function restoreNow(reason) {
@@ -174,7 +205,7 @@
 
     function start() {
         observer.observe(document.body, { childList: true, subtree: true });
-        push('init', 'плагин v6 запущен', false);
+        push('init', 'плагин v7 запущен', false);
     }
 
     if (window.appready) start();
