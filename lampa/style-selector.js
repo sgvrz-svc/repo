@@ -12,18 +12,30 @@
         border: none;
         box-shadow: 0 0 0 0.3em #FF0000 !important;
     }
-    .card.focus .card__view::after,
-    .card.hover .card__view::after,
-    .selector.focus::after {
-        border: none !important;
-        box-shadow: none !important;
-        background: none !important;
-        border-color: #0000FF !important;
-    }
-    .card.focus .card__view,
-    .card.hover .card__view {
-        box-shadow: none !important;
+
+
+
+
+    
+    .card.focus .card__view::after, .card.hover .card__view::after {
+        border-color: ${accent} !important;
     }
     `;
     (document.head || document.documentElement).appendChild(style);
 })();
+
+
+
+    // .card.focus .card__view::after,
+    // .card.hover .card__view::after,
+    // .selector.focus::after {
+    //     border: none !important;
+    //     box-shadow: none !important;
+    //     background: none !important;
+    //     border-color: ${accent} !important;
+    // }
+    // .card.focus .card__view,
+    // .card.hover .card__view {
+    //     box-shadow: 0 0 0 0.3em ${accent} !important;
+    //     border-radius: 1em;
+    // }
