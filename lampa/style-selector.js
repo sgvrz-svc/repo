@@ -6,9 +6,9 @@
     style.id = id;
     style.textContent = `
     .focus, .hover {
-        border: none !important;
+        border: 0 0 0 0.3em ${accent} !important;
         background: none !important;
-        box-shadow: 0 0 0 0.3em ${accent} !important;
+        box-shadow: none !important;
     }
     `;
     (document.head || document.documentElement).appendChild(style);
