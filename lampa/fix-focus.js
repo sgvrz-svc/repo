@@ -167,7 +167,7 @@
             try {
                 Lampa.Modal.open({
                     title: 'Лог FocusFix (последние ' + log.length + ')',
-                    html: \$('<div style="font-size:0.75em;white-space:pre-wrap;max-height:70vh;overflow:auto">' + (log.join('<br>') || 'пусто') + '</div>'),
+                    html: $('<div style="font-size:0.75em;white-space:pre-wrap;max-height:70vh;overflow:auto">' + (log.join('<br>') || 'пусто') + '</div>'),
                     onBack: function () {
                         Lampa.Modal.close();
                         try { Lampa.Controller.toggle('settings'); } catch (e) {}
