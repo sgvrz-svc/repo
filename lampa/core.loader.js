@@ -6,7 +6,6 @@
         'no-censor.js',
         'no-trailer.js',
         'no-autostart.js',
-        'style-selector.js',
         'style-torrent.js'
     ];
 

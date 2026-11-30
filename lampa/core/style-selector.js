@@ -2,7 +2,7 @@
     const STYLE_ID = 'lampa-focus-highlight';
 
     const scriptUrl = new URL(document.currentScript.src);
-    const accent = scriptUrl.searchParams.get('accent') || 'rgb(255, 255, 255)';
+    const accent = scriptUrl.searchParams.get('accent') || '#FFFFFF';
 
     if (document.getElementById(STYLE_ID)) return;
 
