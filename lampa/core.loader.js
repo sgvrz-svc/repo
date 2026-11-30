@@ -6,7 +6,8 @@
         'no-censor.js',
         'no-trailer.js',
         'no-autostart.js',
-        'focus-border-style.js'
+        'style-selector.js',
+        'style-torrent.js'
     ];
 
     const MIN_SEEDS = 0;
