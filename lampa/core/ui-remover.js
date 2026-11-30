@@ -40,10 +40,6 @@
             .join('');
     }
 
-    function normalizeText(value) {
-        return String(value || '').replace(/\s+/g, ' ').trim().toLowerCase();
-    }
-
     // Сам root (если подходит) + все подходящие потомки
     function queryWithSelf(root, selector) {
         const result = Array.from(root.querySelectorAll(selector));
@@ -100,25 +96,12 @@
     // Правила интерфейса
     // =====================================================================
 
-    // Два вида правил:
-    //   { container, elements, level } - элементы с классами `elements` внутри `container`
-    //   { container, text,     level } - сам элемент с классом `container`, если его текст
-    //                                    совпадает (без учёта регистра) с одним из `text`
     function compileRule(rule) {
-        const compiled = {
+        return {
             containerSelector: classSelector(rule.container),
-            level: Math.trunc(Number(rule.level) || 0),
-            texts: null,
-            elementSelector: null
+            elementSelector: classSelector(rule.elements),
+            level: Math.trunc(Number(rule.level) || 0)
         };
-
-        if (rule.text !== undefined) {
-            compiled.texts = [].concat(rule.text).map(normalizeText);
-        } else {
-            compiled.elementSelector = classSelector(rule.elements);
-        }
-
-        return compiled;
     }
 
     const RULES = readJson('rules', []).map(compileRule);
@@ -128,18 +111,7 @@
             findContainers(root, rule.containerSelector).forEach(function (container) {
                 if (!container.isConnected) return;
 
-                let elements;
-
-                if (rule.texts) {
-                    // Правило по тексту: проверяем сам элемент
-                    elements = rule.texts.indexOf(normalizeText(container.textContent)) !== -1
-                        ? [container]
-                        : [];
-                } else {
-                    elements = queryWithSelf(container, rule.elementSelector);
-                }
-
-                elements.forEach(function (element) {
+                queryWithSelf(container, rule.elementSelector).forEach(function (element) {
                     resolveTargets(element, rule.level).forEach(function (target) {
                         if (isRemovable(target)) targets.add(target);
                     });
@@ -191,33 +163,10 @@
     let rebuildTimer = null;
 
     // Просим активный контроллер заново собрать коллекцию элементов
-    let rebuildTimer = null;
-
-    // Пересчёт слоёв и размеров после удаления элементов
-    function refreshLayout() {
-        try {
-            if (window.Lampa && Lampa.Layer) {
-                if (Lampa.Layer.update) Lampa.Layer.update();
-
-                const active = Lampa.Activity && Lampa.Activity.active();
-                if (Lampa.Layer.visible && active && active.activity) {
-                    Lampa.Layer.visible(active.activity.render());
-                }
-            }
-        } catch (e) { }
-
-        try {
-            window.dispatchEvent(new Event('resize'));
-        } catch (e) { }
-    }
-
-    // Просим Lampa пересчитать раскладку и заново собрать коллекцию элементов
     function scheduleRebuild() {
         clearTimeout(rebuildTimer);
 
         rebuildTimer = setTimeout(function () {
-            refreshLayout();
-
             try {
                 const controller = window.Lampa && Lampa.Controller;
                 const enabled = controller && controller.enabled();
@@ -325,7 +274,7 @@
         Lampa.Manifest.plugins.cleanup_ui_torrents = {
             type: 'other',
             name: 'UI cleanup + torrent filters',
-            version: '2.3.0',
+            version: '2.2.0',
             description: 'Удаляет элементы интерфейса и торренты по сидам и словам в названии'
         };
     }
