@@ -5,19 +5,12 @@
     const style = document.createElement('style');
     style.id = id;
     style.textContent = `
-    .torrent-item.focus::after,
-    .torrent-item.selector.focus,
-    .torrent-file.selector.focus,
-    .torrent-serial.selector.focus,
-    .card.focus .card__view::after,
-    .card.hover .card__view::after,
-    .selector.focus::after,
-    .card.focus .card__view,
-    .card.hover .card__view {
+    .selector.focus,
+    .card.focus {
         border: none !important;
         box-shadow: none !important;
         background: none !important;
-        border-color: ${accent} !important;
+        border-color: none !important;
     }
     `;
     (document.head || document.documentElement).appendChild(style);
