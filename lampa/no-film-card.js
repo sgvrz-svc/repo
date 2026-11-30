@@ -1,9 +1,9 @@
 (function () {
-    if (!window.Lampa || !Lampa.Activity || !Lampa.Api) return;
+    if (!window.Lampa || !Lampa.Activity || !Lampa.Activity.push) return;
 
     const originalPush = Lampa.Activity.push;
 
-    function openTorrents(card) {
+    function buildTorrentsActivity(card) {
         const movie = Object.assign({}, card);
 
         movie.title          = card.title || card.name || '';
@@ -24,25 +24,71 @@
         };
     }
 
-    Lampa.Activity.push = function (activity) {
-        if (!activity || activity.component !== 'full' || !activity.card) {
-            return originalPush.apply(this, arguments);
+    // добираем детали карточки тем же методом, что и в оригинале,
+    // с фолбэком на tmdb-источник напрямую
+    function fetchFull(card, onComplite, onError) {
+        let callFull = null;
+
+        try {
+            if (Lampa.Api && typeof Lampa.Api.full === 'function') {
+                callFull = Lampa.Api.full.bind(Lampa.Api);
+            } else if (Lampa.Api && Lampa.Api.sources && Lampa.Api.sources.tmdb &&
+                       typeof Lampa.Api.sources.tmdb.full === 'function') {
+                callFull = Lampa.Api.sources.tmdb.full.bind(Lampa.Api.sources.tmdb);
+            }
+        } catch (e) {
+            callFull = null;
         }
 
-        const card = Lampa.Utils.clone(activity.card);
+        if (!callFull) return onError();
 
-        // runtime в карточках списков нет — добираем детальные данные, как делает full
-        if (card.id && !card.runtime && !card.episode_run_time) {
-            Lampa.Api.detail(card, function (details) {
-                if (details.runtime) card.runtime = details.runtime;
-                if (details.episode_run_time) card.episode_run_time = details.episode_run_time;
-                originalPush.call(this, openTorrents(card));
-            }.bind(this), function () {
-                // детализация не загрузилась — открываем всё равно, просто без битрейта
-                originalPush.call(this, openTorrents(card));
-            }.bind(this));
-        } else {
-            originalPush.call(this, openTorrents(card));
+        const params = {
+            id:     card.id,
+            method: (card.name || card.original_name || card.first_air_date) ? 'tv' : 'movie'
+        };
+        if (card.source) params.source = card.source;
+
+        try {
+            callFull(params, onComplite, onError);
+        } catch (e) {
+            onError();
+        }
+    }
+
+    function openTorrents(activity) {
+        const card = Object.assign({}, activity.card);
+
+        const hasRuntime = card.runtime
+            || (Array.isArray(card.episode_run_time) && card.episode_run_time.length);
+
+        // дотягивать нечего — открываем сразу
+        if (!card.id || hasRuntime) {
+            return originalPush.call(Lampa.Activity, buildTorrentsActivity(card));
+        }
+
+        fetchFull(card, function (full) {
+            try {
+                if (full) {
+                    if (full.runtime)          card.runtime          = full.runtime;
+                    if (full.episode_run_time) card.episode_run_time = full.episode_run_time;
+                }
+            } catch (e) {}
+            originalPush.call(Lampa.Activity, buildTorrentsActivity(card));
+        }, function () {
+            // детали не пришли — открываем без битрейта, но без падения
+            originalPush.call(Lampa.Activity, buildTorrentsActivity(card));
+        });
+    }
+
+    Lampa.Activity.push = function (activity) {
+        try {
+            if (!activity || activity.component !== 'full' || !activity.card) {
+                return originalPush.apply(this, arguments);
+            }
+            return openTorrents(activity);
+        } catch (e) {
+            // любая ошибка плагина не должна ломать открытие карточки
+            try { return originalPush.apply(this, arguments); } catch (e2) { return; }
         }
     };
 })();
