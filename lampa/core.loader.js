@@ -17,7 +17,7 @@
         'TS-Rip',
         'CAM-Rip'
     ];
-    
+
     const RULES = [
         { container: 'head',                 elements: ['head__backward'],            level: 0 },
         { container: 'head',                 elements: ['head__logo-icon'],           level: 0 },
@@ -27,10 +27,10 @@
 
         { container: 'head__actions',        elements: ['black-friday__button'],      level: 0 },
         { container: 'head__actions',        elements: ['open--broadcast'],           level: 0 },
-        { container: 'head__actions',        elements: ['notice--icon'],              level: 0 },
         { container: 'head__actions',        elements: ['open--friends'],             level: 0 },
         { container: 'head__actions',        elements: ['open--profile'],             level: 0 },
         { container: 'head__actions',        elements: ['full--screen'],              level: 0 },
+        { container: 'head__actions',        elements: ['notice--icon'],              level: 0 },
 
         { container: 'scroll__content',      elements: ['items-line--type-default'],  level: 0 },
 
