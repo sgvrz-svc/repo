@@ -1,8 +1,10 @@
 (function () {
     const DIR = 'core/';
     const SCRIPTS = [
-        'no-censor.js', 
-        'no-autostart.js'
+        'no-censor.js',
+        'no-trailer.js',
+        'no-autostart.js',
+        'focus-border-style.js'
     ];
 
     SCRIPTS.forEach(function (name) {
