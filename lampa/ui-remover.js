@@ -19,14 +19,7 @@
         'mazepa'
     ];
 
-    // Два вида правил:
-    //   { container, elements, level } - элементы с классами `elements` внутри `container`
-    //   { container, text,     level } - сам элемент с классом `container`, если его текст
-    //                                    совпадает (без учёта регистра) с одним из `text`
-    // level = 0 : сам элемент; level < 0 : подняться на |level| родителей;
-    // level > 0 : спуститься на level уровней вглубь
     const RULES_CONFIG = [
-        { container: 'wrap',                 elements: ['wrap__left'],                level: 0  },
         { container: 'menu',                 elements: ['menu__split'],               level: 0  },
         { container: 'menu',                 elements: ['menu__case', 'nosort'],      level: 0  },
         { container: 'head',                 elements: ['head__backward'],            level: 0  },
