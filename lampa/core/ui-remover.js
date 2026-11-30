@@ -55,23 +55,40 @@
         return result;
     }
 
-    function climb(element, levels) {
-        let target = element;
+    // level = 0 : сам элемент
+    // level < 0 : подняться на |level| родителей
+    // level > 0 : спуститься на level уровней вглубь (включая текстовые узлы)
+    function resolveTargets(element, level) {
+        if (level === 0) return [element];
 
-        for (let i = 0; i < levels; i++) {
-            target = target.parentElement;
-            if (!target) return null;
+        if (level < 0) {
+            let target = element;
+
+            for (let i = 0; i < -level; i++) {
+                target = target.parentElement;
+                if (!target) return [];
+            }
+
+            return [target];
         }
 
-        return target;
+        let nodes = [element];
+
+        for (let i = 0; i < level; i++) {
+            nodes = nodes.reduce(function (acc, node) {
+                return acc.concat(Array.from(node.childNodes));
+            }, []);
+        }
+
+        return nodes;
     }
 
-    function isRemovable(element) {
+    function isRemovable(node) {
         return Boolean(
-            element &&
-            element.isConnected &&
-            element !== document.body &&
-            element !== document.documentElement
+            node &&
+            node.isConnected &&
+            node !== document.body &&
+            node !== document.documentElement
         );
     }
 
@@ -83,7 +100,7 @@
         return {
             containerSelector: classSelector(rule.container),
             elementSelector: classSelector(rule.elements),
-            levels: Math.abs(rule.level || 0)
+            level: Math.trunc(Number(rule.level) || 0)
         };
     }
 
@@ -95,8 +112,9 @@
                 if (!container.isConnected) return;
 
                 queryWithSelf(container, rule.elementSelector).forEach(function (element) {
-                    const target = climb(element, rule.levels);
-                    if (isRemovable(target)) targets.add(target);
+                    resolveTargets(element, rule.level).forEach(function (target) {
+                        if (isRemovable(target)) targets.add(target);
+                    });
                 });
             });
         });
@@ -108,19 +126,22 @@
 
     // Убираем элемент и всё внутри из навигации Lampa, затем удаляем из DOM
     function destroyNode(target) {
-        const nodes = [target].concat(Array.from(target.querySelectorAll('*')));
+        // Текстовые и прочие не-элементы: просто удаляем
+        if (target.nodeType === 1) {
+            const nodes = [target].concat(Array.from(target.querySelectorAll('*')));
 
-        nodes.forEach(function (node) {
-            node.classList.remove('selector', 'focus', 'hover');
-        });
+            nodes.forEach(function (node) {
+                node.classList.remove('selector', 'focus', 'hover');
+            });
 
-        try {
-            if (window.$) {
-                const $target = $(target);
-                $target.find('*').off();
-                $target.off();
-            }
-        } catch (e) { }
+            try {
+                if (window.$) {
+                    const $target = $(target);
+                    $target.find('*').off();
+                    $target.off();
+                }
+            } catch (e) { }
+        }
 
         target.remove();
     }
@@ -227,7 +248,10 @@
     function observe() {
         const observer = new MutationObserver(function (mutations) {
             mutations.forEach(function (mutation) {
-                mutation.addedNodes.forEach(process);
+                mutation.addedNodes.forEach(function (node) {
+                    // Новый текстовый узел (например, заголовок) обрабатываем через родителя
+                    process(node.nodeType === 3 ? node.parentElement : node);
+                });
             });
         });
 
@@ -250,7 +274,7 @@
         Lampa.Manifest.plugins.cleanup_ui_torrents = {
             type: 'other',
             name: 'UI cleanup + torrent filters',
-            version: '2.1.0',
+            version: '2.2.0',
             description: 'Удаляет элементы интерфейса и торренты по сидам и словам в названии'
         };
     }
