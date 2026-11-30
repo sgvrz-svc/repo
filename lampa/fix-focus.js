@@ -4,7 +4,7 @@
     if (window.plugin_focus_fix) return;
     window.plugin_focus_fix = true;
 
-    var log = [];
+    var log = ;
     var LOG_LIMIT = 300;
     var lastRestore = 0;
     var domTimer = null;
@@ -32,11 +32,11 @@
 
     function focusInfo() {
         try {
-            var f = $('body').find('.selector.focus').filter(':visible').first();
+            var f = \$('body').find('.selector.focus').filter(':visible').first();
             if (!f.length) return 'фокуса нет';
             var cls = String(f.attr('class') || '')
                 .replace(/selector|focus/g, '').replace(/\s+/g, ' ').trim();
-            var r = f[0].getBoundingClientRect();
+            var r = f.getBoundingClientRect();
             return cls.slice(0, 50) + ' rect(' + Math.round(r.left) + ',' +
                 Math.round(r.top) + ' → ' + Math.round(r.right) + ',' + Math.round(r.bottom) + ')';
         } catch (e) { return '?'; }
@@ -44,17 +44,19 @@
 
     function focusLost() {
         try {
-            var f = $('body').find('.selector.focus').filter(':visible');
+            var f = \$('body').find('.selector.focus').filter(':visible');
             if (!f.length) {
-                return $('body').find('.selector:visible').length > 0;
+                return \$('body').find('.selector:visible').length > 0;
             }
-            var r = f[0].getBoundingClientRect();
-            var m = 150;
+            var r = f.getBoundingClientRect();
+            var m = 150; // допуск на анимации
+            // Фокус за пределами экрана
             if (r.left < -m || r.top < -m ||
                 r.right > window.innerWidth + m || r.bottom > window.innerHeight + m) {
                 return true;
             }
-            var acts = $('body').find('.activity');
+            // Фокус не в самой верхней активности
+            var acts = \$('body').find('.activity');
             if (acts.length > 1) {
                 var mine = f.first().closest('.activity');
                 if (mine.length && !mine.is(acts.last())) return true;
@@ -63,59 +65,48 @@
         } catch (e) { return false; }
     }
 
-    // модальное окно реально открыто на экране?
     function modalOnScreen() {
-        try { return $('body').find('.modal').filter(':visible').length > 0; }
+        try { return \$('body').find('.modal').filter(':visible').length > 0; }
         catch (e) { return false; }
     }
 
     function doRestore(reason) {
-        if (!window.Lampa || !window.$) return;
+        if (!window.Lampa || !window.\$) return;
         if (!focusLost()) return;
 
         var en = null;
         try { en = Lampa.Controller.enabled(); } catch (e) {}
 
-        // === ГЛАВНАЯ ПРАВКА №1: застрявший modal ===
-        // контроллер modal активен, а окна на экране уже нет —
-        // закрываем его состояние штатным методом
+        // 1. Если застрял modal, а окна нет — закрываем его
         if (en && en.name === 'modal' && !modalOnScreen()) {
-            push('restore', 'застрял modal, пробую Modal.close()', true);
+            push('restore', 'застрял modal, закрываем', true);
             try { Lampa.Modal.close(); } catch (e) {}
-            if (!focusLost()) { push('restore', 'ОК: Modal.close()', true); return; }
+            if (!focusLost()) { push('restore', 'ОК: modal закрыт', true); return; }
             try { en = Lampa.Controller.enabled(); } catch (e) {}
         }
 
-        // 1) перезапуск активного контроллера
-        if (en && en.controller && typeof en.controller.toggle === 'function') {
-            try { en.controller.toggle(); } catch (e) {}
-        }
-        if (!focusLost()) { push('restore', 'ОК: перезапуск контроллера', true); return; }
-
-        // === ГЛАВНАЯ ПРАВКА №2: переключение на menu ===
-        if (en && en.name) {
+        // 2. ГЛАВНОЕ ИЗМЕНЕНИЕ: вместо попыток вернуть "как было",
+        // мы просто уходим в menu. Это гарантированно рабочий фокус.
+        // Пользователь сам сделает шаг вперёд, когда будет готов.
+        if (en && en.name !== 'menu') {
+            push('restore', 'фокус потерян/за экраном, переходим в menu', true);
             try { Lampa.Controller.toggle('menu'); } catch (e) {}
+            
+            // Даём время на переключение и перерисовку
             setTimeout(function () {
-                if (!focusLost()) { push('restore', 'ОК: menu', true); return; }
-                // возвращаемся на контроллер экрана, но НЕ в modal:
-                // в мёртвую модалку возвращаться нельзя
-                var target = en.name !== 'modal' ? en.name : null;
-                if (target) {
-                    try { Lampa.Controller.toggle(target); } catch (e) {}
-                }
                 if (!focusLost()) {
-                    push('restore', 'ОК: возврат в ' + target, true);
+                    push('restore', 'ОК: фокус восстановлен в menu', true);
                 } else {
-                    push('restore', 'НЕ ВОССТАНОВЛЕНО — пришлите лог!', true);
+                    push('restore', 'НЕ ВОССТАНОВЛЕНО: даже в menu нет фокуса — пришлите лог!', true);
                 }
-            }, 80);
+            }, 100);
             return;
         }
 
-        push('restore', 'НЕ ВОССТАНОВЛЕНО: контроллер неактивен — пришлите лог!', true);
+        // Если мы уже в menu и фокус всё равно потерян — это крайний случай
+        push('restore', 'НЕ ВОССТАНОВЛЕНО: критическая потеря фокуса', true);
     }
 
-    // по клавишам реагируем сразу
     function restoreNow(reason) {
         var now = Date.now();
         if (now - lastRestore < 400) return;
@@ -123,8 +114,6 @@
         doRestore(reason);
     }
 
-    // по DOM — с задержкой-дебаунсом, чтобы не мешать открытию модалок
-    // (ПРАВКА №3: раньше плагин воевал с ещё не отрисовавшимся окном)
     function restoreLater(reason) {
         clearTimeout(domTimer);
         domTimer = setTimeout(function () {
@@ -178,7 +167,7 @@
             try {
                 Lampa.Modal.open({
                     title: 'Лог FocusFix (последние ' + log.length + ')',
-                    html: $('<div style="font-size:0.75em;white-space:pre-wrap;max-height:70vh;overflow:auto">' + (log.join('<br>') || 'пусто') + '</div>'),
+                    html: \$('<div style="font-size:0.75em;white-space:pre-wrap;max-height:70vh;overflow:auto">' + (log.join('<br>') || 'пусто') + '</div>'),
                     onBack: function () {
                         Lampa.Modal.close();
                         try { Lampa.Controller.toggle('settings'); } catch (e) {}
@@ -190,7 +179,7 @@
 
     function start() {
         observer.observe(document.body, { childList: true, subtree: true });
-        push('init', 'плагин v5 запущен', false);
+        push('init', 'плагин v6 запущен', false);
     }
 
     if (window.appready) start();
