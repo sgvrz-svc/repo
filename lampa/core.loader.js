@@ -57,7 +57,7 @@
         { container: 'items-line__title',    text: ['Метаданные'],                    level: -2 },
         { container: 'items-line__title',    text: ['Настроения'],                    level: -2 },
         { container: 'items-line__title',    text: ['Рекомендации'],                  level: -2 },
-        { container: 'items-line__title',    text: ['Похожие'],                       level: -2 }
+        { container: 'items-line__title',    text: ['Похожие'],                       level: -2 },
     ];
 
     const remover = new URL(DIR + 'ui-remover.js', BASE);
