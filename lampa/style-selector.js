@@ -8,11 +8,13 @@
     .torrent-serial {
         background: #ffffff00;
         border: 0.4em solid #ffffff00 !important;
+        border-radius: 1em;
     }
         
     .torrent-serial.focus {
         background-color: #ffffff00;
         border: 0.4em solid ${accent} !important;
+        border-radius: 1em;
     }
     
 
