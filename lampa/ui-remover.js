@@ -211,11 +211,11 @@
         clearTimeout(rebuildTimer);
 
         rebuildTimer = setTimeout(function () {
-            // try {
-            //     const controller = window.Lampa && Lampa.Controller;
-            //     const enabled = controller && controller.enabled();
-            //     if (enabled && enabled.name) controller.toggle(enabled.name);
-            // } catch (e) { }
+            try {
+                const controller = window.Lampa && Lampa.Controller;
+                const enabled = controller && controller.enabled();
+                if (enabled && enabled.name) controller.toggle(enabled.name);
+            } catch (e) { }
         }, CONFIG.rebuildDelay);
     }
 
