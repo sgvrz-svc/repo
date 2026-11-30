@@ -14,6 +14,9 @@
     .selector.focus::after,
     .card.focus .card__view,
     .card.hover .card__view {
+        border: none !important;
+        box-shadow: none !important;
+        background: none !important;
         border-color: ${accent} !important;
     }
     `;
