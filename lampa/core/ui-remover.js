@@ -191,18 +191,17 @@
     let rebuildTimer = null;
 
     // Просим активный контроллер заново собрать коллекцию элементов
-    function scheduleRebuild() {
-        clearTimeout(rebuildTimer);
+function scheduleRebuild() {
+    clearTimeout(rebuildTimer);
 
-        rebuildTimer = setTimeout(function () {
-            try {
-                const controller = window.Lampa && Lampa.Controller;
-                const enabled = controller && controller.enabled();
-
-                if (enabled && enabled.name) controller.toggle(enabled.name);
-            } catch (e) { }
-        }, CONFIG.rebuildDelay);
-    }
+    rebuildTimer = setTimeout(function () {
+        // try {
+        //     const controller = window.Lampa && Lampa.Controller;
+        //     const enabled = controller && controller.enabled();
+        //     if (enabled && enabled.name) controller.toggle(enabled.name);
+        // } catch (e) { }
+    }, CONFIG.rebuildDelay);
+}
 
     // =====================================================================
     // Фильтр торрентов
