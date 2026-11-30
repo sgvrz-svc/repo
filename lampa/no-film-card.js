@@ -10,9 +10,7 @@
 
         return {
             component: 'torrents',
-            search: originalTitle,
-            search_one: localTitle,
-            search_two: originalTitle
+            search: originalTitle
         };
     }
 
