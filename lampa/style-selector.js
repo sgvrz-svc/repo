@@ -5,11 +5,11 @@
     const accent = '#00FF00';
     style.id = id;
     style.textContent = `
-    .card.focus {
-        border: ${accent} !important;
+    .torrent-item.focus::after,
+    .torrent-item.selector.focus::after,
+    .torrent-file.selector.focus::after,
+    .torrent-serial.selector.focus::after {
         box-shadow: 0 0 0 0.3em ${accent} !important;
-        background: none !important;
-        border-color: ${accent} !important;
     }
     `;
     (document.head || document.documentElement).appendChild(style);
