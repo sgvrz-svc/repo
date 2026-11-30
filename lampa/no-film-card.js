@@ -1,16 +1,13 @@
 (function () {
-    if (!window.Lampa || !Lampa.Activity || window.skipDescriptionTorrentsLoaded) return;
-    // window.skipDescriptionTorrentsLoaded = true;
+    if (!window.Lampa || !Lampa.Activity) return;
 
     const originalPush = Lampa.Activity.push;
 
     function buildTorrentsActivity(movie, page) {
-        const originalTitle = movie.original_title || movie.title;
-        const localTitle = movie.title || originalTitle;
-
         return {
             component: 'torrents',
-            search: originalTitle
+            search: movie.original_title,
+            search_one: movie.title 
         };
     }
 
