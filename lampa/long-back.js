@@ -1,78 +1,37 @@
 (function () {
     'use strict';
 
-    // ============ НАСТРОЙКИ ============
-    var HOLD_MS = 600; // сколько удерживать «Назад», мс
+    // Показывает на экране все клавиши и события, которые приходят в приложение.
+    // Удерживайте «Назад» и смотрите, что появится.
 
-    // Долгое нажатие «Назад» — перезапуск приложения
-    function onLongBack() {
-        window.location.reload();
-    }
-    // ===================================
+    var box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:999999;' +
+        'max-width:70%;padding:10px 14px;background:rgba(0,0,0,.85);color:#0f0;' +
+        'font:14px/1.4 monospace;white-space:pre-wrap;pointer-events:none;border-radius:6px;';
+    document.body.appendChild(box);
 
-    var BACK_CODES = [8, 27, 4, 461, 10009, 166]; // Backspace, Esc, Android, webOS, Tizen, browser back
-    var BACK_KEYS = ['Escape', 'Backspace', 'BrowserBack', 'GoBack', 'XF86Back'];
+    var lines = [];
+    var t0 = 0;
 
-    var pressed = false;
-    var fired = false;
-    var timer = null;
-
-    function isBack(e) {
-        return BACK_CODES.indexOf(e.keyCode) !== -1 || BACK_KEYS.indexOf(e.key) !== -1;
-    }
-
-    function isEditable(e) {
-        var t = e.target;
-        if (!t || !t.tagName) return false;
-        var tag = t.tagName.toLowerCase();
-        return tag === 'input' || tag === 'textarea' || t.isContentEditable;
+    function log(text) {
+        var now = Date.now();
+        if (!t0 || now - t0 > 3000) { lines = []; t0 = now; }
+        lines.push(((now - t0) + 'ms').padStart(7) + '  ' + text);
+        if (lines.length > 14) lines.shift();
+        box.textContent = lines.join('\n');
     }
 
-    function shortBack() {
-        try {
-            Lampa.Controller.back();
-        } catch (err) {
-            window.history.back();
-        }
-    }
-
-    function onKeyDown(e) {
-        if (!isBack(e) || isEditable(e)) return;
-
-        // гасим событие, чтобы штатное меню по удержанию не открылось
-        e.preventDefault();
-        e.stopImmediatePropagation();
-
-        if (pressed) return; // автоповтор при удержании
-        pressed = true;
-        fired = false;
-
-        timer = setTimeout(function () {
-            fired = true;
-            onLongBack();
-        }, HOLD_MS);
-    }
-
-    function onKeyUp(e) {
-        if (!isBack(e) || !pressed) return;
-
-        e.preventDefault();
-        e.stopImmediatePropagation();
-
-        clearTimeout(timer);
-        pressed = false;
-
-        // короткое нажатие — обычный «Назад»
-        if (!fired) shortBack();
-    }
-
-    // capture на document — срабатывает раньше обработчиков Lampa
-    document.addEventListener('keydown', onKeyDown, true);
-    document.addEventListener('keyup', onKeyUp, true);
-
-    // если окно потеряло фокус во время удержания — сбросить состояние
-    window.addEventListener('blur', function () {
-        clearTimeout(timer);
-        pressed = false;
+    ['keydown', 'keyup'].forEach(function (type) {
+        window.addEventListener(type, function (e) {
+            log(type + ' key=' + e.key + ' code=' + e.code + ' keyCode=' + e.keyCode +
+                (e.repeat ? ' repeat' : ''));
+        }, true);
     });
+
+    ['contextmenu', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'pointerdown', 'pointerup']
+        .forEach(function (type) {
+            window.addEventListener(type, function (e) {
+                log(type + ' target=' + (e.target && (e.target.className || e.target.tagName)));
+            }, true);
+        });
 })();
