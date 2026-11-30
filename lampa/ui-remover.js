@@ -19,10 +19,11 @@
         'mazepa'
     ];
 
+    // partial: true — искать вхождение текста (иначе точное совпадение)
     const RULES_CONFIG = [
         { container: 'menu',                 elements: ['menu__split'],               level: 0  },
         { container: 'menu',                 elements: ['menu__case', 'nosort'],      level: 0  },
-        // { container: 'head',                 elements: ['head__body'],                level: 0  },
+        { container: 'head',                 elements: ['head__body'],                level: 0  },
         { container: 'head',                 elements: ['head__backward'],            level: 0  },
         { container: 'head',                 elements: ['head__logo-icon'],           level: 0  },
         { container: 'head',                 elements: ['head__menu-icon'],           level: 0  },
@@ -42,7 +43,7 @@
         { container: 'torrent-item',         elements: ['torrent-item__grabs'],       level: 0  },
         { container: 'torrent-list',         elements: ['watched-history'],           level: 0  },
         { container: 'full-descr',           elements: ['full-descr__tags'],          level: 0  },
-        { container: 'items-line__title',    text: ['Сезон '],                        level: -2 },
+        { container: 'items-line__title',    text: ['Сезон'], partial: true,          level: -2 },
         { container: 'items-line__title',    text: ['Комментарии'],                   level: -2 },
         { container: 'items-line__title',    text: ['Метаданные'],                    level: -2 },
         { container: 'items-line__title',    text: ['Настроения'],                    level: -2 },
@@ -142,11 +143,13 @@
             containerSelector: classSelector(rule.container),
             level: Math.trunc(Number(rule.level) || 0),
             texts: null,
+            partial: Boolean(rule.partial),
             elementSelector: null
         };
 
         if (rule.text !== undefined) {
-            compiled.texts = [].concat(rule.text).map(normalizeText);
+            // filter(Boolean) — пустая строка при поиске по вхождению совпала бы со всем
+            compiled.texts = [].concat(rule.text).map(normalizeText).filter(Boolean);
         } else {
             compiled.elementSelector = classSelector(rule.elements);
         }
@@ -156,6 +159,14 @@
 
     const RULES = RULES_CONFIG.map(compileRule);
 
+    function matchesText(rule, containerText) {
+        const text = normalizeText(containerText);
+
+        return rule.texts.some(function (t) {
+            return rule.partial ? text.indexOf(t) !== -1 : text === t;
+        });
+    }
+
     function collectRuleTargets(root, targets) {
         RULES.forEach(function (rule) {
             findContainers(root, rule.containerSelector).forEach(function (container) {
@@ -164,9 +175,7 @@
                 let elements;
 
                 if (rule.texts) {
-                    elements = rule.texts.indexOf(normalizeText(container.textContent)) !== -1
-                        ? [container]
-                        : [];
+                    elements = matchesText(rule, container.textContent) ? [container] : [];
                 } else {
                     elements = queryWithSelf(container, rule.elementSelector);
                 }
@@ -326,7 +335,7 @@
         Lampa.Manifest.plugins.cleanup_ui_torrents = {
             type: 'other',
             name: 'UI cleanup + torrent filters',
-            version: '2.4.0',
+            version: '2.4.1',
             description: 'Удаляет элементы интерфейса и торренты по сидам и словам в названии'
         };
     }
