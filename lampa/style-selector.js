@@ -18,7 +18,11 @@
 
     
     .card.focus .card__view::after, .card.hover .card__view::after {
-        border-width: 0.3em;
+        top: -0.6em  !important;
+        left: -0.6em  !important;
+        right: -0.6em  !important;
+        bottom: -0.6em  !important;
+        border-width: 0.4em  !important;
         border-color: ${accent} !important;
     }
     `;
