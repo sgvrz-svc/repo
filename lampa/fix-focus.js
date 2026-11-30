@@ -8,6 +8,7 @@
     var LOG_LIMIT = 300;
     var lastRestore = 0;
     var domTimer = null;
+    var lastActivityEvent = 0;
 
     function dbg() {
         try { return Lampa.Storage.get('focusfix_debug', false); } catch (e) { return false; }
@@ -49,7 +50,7 @@
                 return $('body').find('.selector:visible').length > 0;
             }
             var r = f[0].getBoundingClientRect();
-            var m = 150; // допуск на анимации
+            var m = 150;
             if (r.left < -m || r.top < -m ||
                 r.right > window.innerWidth + m || r.bottom > window.innerHeight + m) {
                 return true;
@@ -68,8 +69,14 @@
         catch (e) { return false; }
     }
 
-    // переход на главную штатным способом;
-    // если мы уже на главной — только пересобираем фокус
+    function refocusScreen() {
+        var en = null;
+        try { en = Lampa.Controller.enabled(); } catch (e) {}
+        if (en && en.controller && typeof en.controller.toggle === 'function') {
+            try { en.controller.toggle(); } catch (e) {}
+        }
+    }
+
     function goToMain(reason) {
         push('restore', 'фокус потерян/за экраном, открываю главную', true);
 
@@ -77,20 +84,23 @@
         try { active = Lampa.Activity.active(); } catch (e) {}
 
         if (active && active.component === 'main') {
-            // уже на главной — новую активность не пушим,
-            // просто перезапускаем контроллер экрана
-            var en0 = null;
-            try { en0 = Lampa.Controller.enabled(); } catch (e) {}
-            if (en0 && en0.controller && typeof en0.controller.toggle === 'function') {
-                try { en0.controller.toggle(); } catch (e) {}
-            }
+            refocusScreen();
             setTimeout(function () {
                 if (!focusLost()) {
                     push('restore', 'ОК: фокус на главной', true);
                 } else {
-                    push('restore', 'НЕ ВОССТАНОВЛЕНО на главной — пришлите лог!', true);
+                    hardFail('на главной фокус не собрался');
                 }
-            }, 100);
+            }, 150);
+            return;
+        }
+
+        // не пушим на бегу: если переход активностей был меньше секунды назад,
+        // даём стеку успокоиться — иначе главный экран стартует на рассинхроне
+        var since = Date.now() - lastActivityEvent;
+        if (since < 1000) {
+            push('restore', 'переход ещё идёт, жду ' + (1000 - since) + ' мс', false);
+            setTimeout(function () { goToMain(reason); }, 1000 - since + 100);
             return;
         }
 
@@ -100,19 +110,48 @@
                 title: (Lampa.Lang && Lampa.Lang.translate('title_main')) || 'Главная',
                 component: 'main'
             });
+            push('restore', 'push выполнен, жду отрисовку', false);
         } catch (e) {
-            push('restore', 'ошибка push main: ' + e, true);
+            push('restore', 'push упал: ' + e, true);
+            hardFail('push main кинул ошибку');
             return;
         }
 
-        // главной нужен момент, чтобы отрисоваться, — затем проверяем
+        // первый чек — дольше, чем раньше: главный экран грузит каталоги
         setTimeout(function () {
             if (!focusLost()) {
                 push('restore', 'ОК: открыта главная', true);
-            } else {
-                push('restore', 'НЕ ВОССТАНОВЛЕНО после главной — пришлите лог!', true);
+                return;
             }
-        }, 300);
+
+            var act = null;
+            try { act = Lampa.Activity.active(); } catch (e) {}
+            push('restore', 'не собралось: ctrl: ' + enabledName() +
+                ' | активность: ' + (act && act.component ? act.component : 'нет') +
+                ' | фокус: ' + focusInfo(), true);
+
+            // второй чек: возможно, экран грузится медленно — даём ещё время
+            setTimeout(function () {
+                if (!focusLost()) {
+                    push('restore', 'ОК: главная догрузилась', true);
+                } else {
+                    hardFail('главная не ожила за 2,5 секунды');
+                }
+            }, 2500);
+        }, 600);
+    }
+
+    // крайний случай: Lampa зависла целиком — перезапуск приложения
+    function hardFail(why) {
+        push('restore', 'НЕ ВОССТАНОВЛЕНО: ' + why, true);
+        if (Lampa.Storage.get('focusfix_reload', true)) {
+            push('restore', 'перезагружаю приложение через 2 секунды', true);
+            setTimeout(function () {
+                try { location.reload(); } catch (e) {}
+            }, 2000);
+        } else {
+            push('restore', 'автоперезагрузка выключена — пришлите лог!', true);
+        }
     }
 
     function doRestore(reason) {
@@ -165,6 +204,7 @@
     }, true);
 
     Lampa.Listener.follow('activity', function (e) {
+        lastActivityEvent = Date.now();
         push('activity', String(e.type), false);
         restoreLater('activity ' + e.type);
     });
@@ -187,6 +227,15 @@
 
     Lampa.SettingsApi.addParam({
         component: 'focus_fix',
+        param: { name: 'focusfix_reload', type: 'trigger', default: true },
+        field: {
+            name: 'Перезапуск приложения, если фокус не спасли',
+            description: 'Крайний случай: перезагрузка через 2 секунды после неудачи'
+        }
+    });
+
+    Lampa.SettingsApi.addParam({
+        component: 'focus_fix',
         param: { name: 'focusfix_log', type: 'trigger', default: false },
         field: { name: 'Показать лог последних событий' },
         onChange: function () {
@@ -205,7 +254,7 @@
 
     function start() {
         observer.observe(document.body, { childList: true, subtree: true });
-        push('init', 'плагин v7 запущен', false);
+        push('init', 'плагин v9 запущен', false);
     }
 
     if (window.appready) start();
