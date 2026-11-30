@@ -3,7 +3,8 @@
 
     const scriptUrl = new URL(document.currentScript.src);
     const accent = scriptUrl.searchParams.get('accent') || '#00ff00';
-
+    const accent = '#00ff00';
+    
     if (document.getElementById(STYLE_ID)) return;
 
     const style = document.createElement('style');
