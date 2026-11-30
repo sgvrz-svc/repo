@@ -2,24 +2,59 @@
     'use strict';
 
     // =====================================================================
-    // Параметры из URL скрипта (должно быть прочитано синхронно)
+    // НАСТРОЙКИ
     // =====================================================================
 
-    const params = new URL(document.currentScript.src).searchParams;
+    const MIN_SEEDS = 0;
 
-    function readJson(name, fallback) {
-        try {
-            const raw = params.get(name);
-            return raw ? JSON.parse(raw) : fallback;
-        } catch (e) {
-            return fallback;
-        }
-    }
+    const BLOCKED_TITLE_WORDS = [
+        'TSRip',
+        'CAMRip',
+        'TS-Rip',
+        'CAM-Rip'
+    ];
+
+    const BLOCKED_TRACKER_WORDS = [
+        'toloka',
+        'mazepa'
+    ];
+
+    // Два вида правил:
+    //   { container, elements, level } - элементы с классами `elements` внутри `container`
+    //   { container, text,     level } - сам элемент с классом `container`, если его текст
+    //                                    совпадает (без учёта регистра) с одним из `text`
+    // level = 0 : сам элемент; level < 0 : подняться на |level| родителей;
+    // level > 0 : спуститься на level уровней вглубь
+    const RULES_CONFIG = [
+        { container: 'wrap',                 elements: ['wrap__left'],                level: 0  },
+        { container: 'menu',                 elements: ['menu__split'],               level: 0  },
+        { container: 'menu',                 elements: ['menu__case', 'nosort'],      level: 0  },
+        { container: 'head',                 elements: ['head__backward'],            level: 0  },
+        { container: 'head',                 elements: ['head__logo-icon'],           level: 0  },
+        { container: 'head',                 elements: ['head__menu-icon'],           level: 0  },
+        { container: 'head',                 elements: ['head__markers'],             level: 0  },
+        { container: 'head',                 elements: ['head__time'],                level: 0  },
+        { container: 'head__body',           elements: ['head__title'],               level: 1  },
+        { container: 'head__actions',        elements: ['black-friday__button'],      level: 0  },
+        { container: 'head__actions',        elements: ['open--broadcast'],           level: 0  },
+        { container: 'head__actions',        elements: ['open--friends'],             level: 0  },
+        { container: 'head__actions',        elements: ['open--profile'],             level: 0  },
+        { container: 'head__actions',        elements: ['full--screen'],              level: 0  },
+        { container: 'head__actions',        elements: ['notice--icon'],              level: 0  },
+        { container: 'torrent-item',         elements: ['torrent-item__size'],        level: 0  },
+        { container: 'torrent-item',         elements: ['torrent-item__grabs'],       level: 0  },
+        { container: 'torrent-list',         elements: ['watched-history'],           level: 0  },
+        { container: 'items-line__title',    text: ['Комментарии'],                   level: -2 },
+        { container: 'items-line__title',    text: ['Метаданные'],                    level: -2 },
+        { container: 'items-line__title',    text: ['Настроения'],                    level: -2 },
+        { container: 'items-line__title',    text: ['Рекомендации'],                  level: -2 },
+        { container: 'items-line__title',    text: ['Похожие'],                       level: -2 }
+    ];
 
     const CONFIG = {
-        minSeeds: Number(params.get('minSeeds')) || 0,
-        blockedTitleWords: readJson('blockedTitleWords', []),
-        blockedTrackerWords: readJson('blockedTrackerWords', []),
+        minSeeds: MIN_SEEDS,
+        blockedTitleWords: BLOCKED_TITLE_WORDS,
+        blockedTrackerWords: BLOCKED_TRACKER_WORDS,
         rebuildDelay: 30
     };
 
@@ -59,9 +94,6 @@
         return result;
     }
 
-    // level = 0 : сам элемент
-    // level < 0 : подняться на |level| родителей
-    // level > 0 : спуститься на level уровней вглубь (включая текстовые узлы)
     function resolveTargets(element, level) {
         if (level === 0) return [element];
 
@@ -100,10 +132,6 @@
     // Правила интерфейса
     // =====================================================================
 
-    // Два вида правил:
-    //   { container, elements, level } - элементы с классами `elements` внутри `container`
-    //   { container, text,     level } - сам элемент с классом `container`, если его текст
-    //                                    совпадает (без учёта регистра) с одним из `text`
     function compileRule(rule) {
         const compiled = {
             containerSelector: classSelector(rule.container),
@@ -121,7 +149,7 @@
         return compiled;
     }
 
-    const RULES = readJson('rules', []).map(compileRule);
+    const RULES = RULES_CONFIG.map(compileRule);
 
     function collectRuleTargets(root, targets) {
         RULES.forEach(function (rule) {
@@ -131,7 +159,6 @@
                 let elements;
 
                 if (rule.texts) {
-                    // Правило по тексту: проверяем сам элемент
                     elements = rule.texts.indexOf(normalizeText(container.textContent)) !== -1
                         ? [container]
                         : [];
@@ -152,9 +179,7 @@
     // Удаление и навигация
     // =====================================================================
 
-    // Убираем элемент и всё внутри из навигации Lampa, затем удаляем из DOM
     function destroyNode(target) {
-        // Текстовые и прочие не-элементы: просто удаляем
         if (target.nodeType === 1) {
             const nodes = [target].concat(Array.from(target.querySelectorAll('*')));
 
@@ -178,7 +203,6 @@
         let removed = false;
 
         targets.forEach(function (target) {
-            // Мог исчезнуть вместе с ранее удалённым родителем
             if (!target.isConnected) return;
 
             destroyNode(target);
@@ -190,18 +214,17 @@
 
     let rebuildTimer = null;
 
-    // Просим активный контроллер заново собрать коллекцию элементов
-function scheduleRebuild() {
-    clearTimeout(rebuildTimer);
+    function scheduleRebuild() {
+        clearTimeout(rebuildTimer);
 
-    rebuildTimer = setTimeout(function () {
-        // try {
-        //     const controller = window.Lampa && Lampa.Controller;
-        //     const enabled = controller && controller.enabled();
-        //     if (enabled && enabled.name) controller.toggle(enabled.name);
-        // } catch (e) { }
-    }, CONFIG.rebuildDelay);
-}
+        rebuildTimer = setTimeout(function () {
+            // try {
+            //     const controller = window.Lampa && Lampa.Controller;
+            //     const enabled = controller && controller.enabled();
+            //     if (enabled && enabled.name) controller.toggle(enabled.name);
+            // } catch (e) { }
+        }, CONFIG.rebuildDelay);
+    }
 
     // =====================================================================
     // Фильтр торрентов
@@ -255,8 +278,6 @@ function scheduleRebuild() {
     function process(root) {
         if (!root || root.nodeType !== 1) return;
 
-        // Сначала правила интерфейса: если контейнер удалён,
-        // торренты внутри него уже не обрабатываются
         const uiTargets = new Set();
         collectRuleTargets(root, uiTargets);
         const removedUi = destroyAll(uiTargets);
@@ -276,7 +297,6 @@ function scheduleRebuild() {
         const observer = new MutationObserver(function (mutations) {
             mutations.forEach(function (mutation) {
                 mutation.addedNodes.forEach(function (node) {
-                    // Новый текстовый узел (например, заголовок) обрабатываем через родителя
                     process(node.nodeType === 3 ? node.parentElement : node);
                 });
             });
@@ -301,7 +321,7 @@ function scheduleRebuild() {
         Lampa.Manifest.plugins.cleanup_ui_torrents = {
             type: 'other',
             name: 'UI cleanup + torrent filters',
-            version: '2.3.0',
+            version: '2.4.0',
             description: 'Удаляет элементы интерфейса и торренты по сидам и словам в названии'
         };
     }
