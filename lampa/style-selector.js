@@ -22,8 +22,9 @@
     }
     .card.focus .card__view,
     .card.hover .card__view {
-        box-shadow: 0 0 0 0.3em ${accent} !important;
+        box-shadow: тщт !important;
         border-radius: 1em;
+        border-color: #0000FF !important;
     }
     `;
     (document.head || document.documentElement).appendChild(style);
