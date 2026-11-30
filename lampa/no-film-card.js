@@ -6,8 +6,7 @@
     function buildTorrentsActivity(movie, page) {
         return {
             component: 'torrents',
-            search: movie.original_title,
-            search_one: movie.title 
+            search: movie.title
         };
     }
 
