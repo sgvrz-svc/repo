@@ -19,6 +19,11 @@
         'CAM-Rip'
     ];
 
+    const BLOCKED_TORRENT_WORDS = [
+        'toloka',
+        'mazepa'
+    ];
+
     const RULES = [
         { container: 'head',                 elements: ['head__backward'],            level: 0 },
         { container: 'head',                 elements: ['head__logo-icon'],           level: 0 },
@@ -32,8 +37,6 @@
         { container: 'head__actions',        elements: ['open--profile'],             level: 0 },
         { container: 'head__actions',        elements: ['full--screen'],              level: 0 },
         { container: 'head__actions',        elements: ['notice--icon'],              level: 0 },
-
-     // { container: 'scroll__content',      elements: ['items-line--type-default'],  level: 0 },
      
         { container: 'torrent-item',         elements: ['torrent-item__size'],        level: 0 },
         { container: 'torrent-item',         elements: ['torrent-item__grabs'],       level: 0 }, 
@@ -55,6 +58,7 @@
     const remover = new URL(DIR + 'ui-remover.js', BASE);
     remover.searchParams.set('minSeeds', MIN_SEEDS);
     remover.searchParams.set('blockedTitleWords', JSON.stringify(BLOCKED_TITLE_WORDS));
+    remover.searchParams.set('blockedTorrentWords', JSON.stringify(BLOCKED_TORRENT_WORDS));
     remover.searchParams.set('rules', JSON.stringify(RULES));
     load(remover);
 })();

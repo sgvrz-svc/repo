@@ -19,13 +19,15 @@
     const CONFIG = {
         minSeeds: Number(params.get('minSeeds')) || 0,
         blockedTitleWords: readJson('blockedTitleWords', []),
+        blockedTrackerWords: readJson('blockedTrackerWords', []),
         rebuildDelay: 30
     };
 
     const TORRENT_SELECTORS = {
         item: '.torrent-item',
         title: '.torrent-item__title, .torrent-item__name',
-        seeds: '.torrent-item__seeds'
+        seeds: '.torrent-item__seeds',
+        tracker: '.torrent-item__tracker'
     };
 
     // =====================================================================
@@ -172,6 +174,16 @@
         });
     }
 
+    function hasBlockedTrackerWord(node) {
+        if (!CONFIG.blockedTrackerWords.length) return false;
+
+        const tracker = getText(node, TORRENT_SELECTORS.tracker).toLowerCase();
+
+        return CONFIG.blockedTrackerWords.some(function (word) {
+            return tracker.indexOf(String(word).toLowerCase()) !== -1;
+        });
+    }
+
     function hasTooFewSeeds(node) {
         const seedsElement = node.querySelector(TORRENT_SELECTORS.seeds);
         if (!seedsElement) return false;
@@ -182,7 +194,7 @@
 
     function collectTorrentTargets(root, targets) {
         queryWithSelf(root, TORRENT_SELECTORS.item).forEach(function (node) {
-            if (hasTooFewSeeds(node) || hasBlockedTitleWord(node)) {
+            if (hasTooFewSeeds(node) || hasBlockedTitleWord(node) || hasBlockedTrackerWord(node)) {
                 targets.add(node);
             }
         });
