@@ -8,7 +8,8 @@
         if (!window.Lampa || !window.$ || !document.body) return;
 
         try {
-            var cool = 0; // время, до которого плагин молчит
+            var cool = 0;
+            var lastActivity = 0;
 
             // фокус потерян: нет .focus, он за экраном или в неактивной активности
             function lost() {
@@ -46,13 +47,21 @@
                     if (!lost()) return;
                 }
 
-                // шаг 3: контроллер мёртв — штатный клик по пункту «Главная»
-                var item = $('body').find('.menu__item').first();
-                if (item.length) {
-                    try { item[0].click(); item.trigger('hover:enter'); } catch (e) {}
-                }
+                // шаг 3: только если потеря реальна, а не «экран ещё грузится»:
+                // сразу после перехода активностей не вмешиваемся,
+                // а перед кликом перепроверяем через полсекунды
+                if (Date.now() - lastActivity < 2000) return;
 
-                cool = Date.now() + 3000; // пауза после вмешательства
+                cool = Date.now() + 1000;
+                setTimeout(function () {
+                    if (lost()) {
+                        var item = $('body').find('.menu__item').first();
+                        if (item.length) {
+                            try { item[0].click(); item.trigger('hover:enter'); } catch (e) {}
+                        }
+                        cool = Date.now() + 3000;
+                    }
+                }, 500);
             }
 
             document.addEventListener('keydown', function (e) {
@@ -61,6 +70,7 @@
             }, true);
 
             Lampa.Listener.follow('activity', function () {
+                lastActivity = Date.now();
                 setTimeout(restore, 300);
             });
 
@@ -72,7 +82,6 @@
         }
     }
 
-    // запускаемся только когда приложение готово
     if (window.appready) {
         boot();
     } else if (window.Lampa && Lampa.Listener) {
