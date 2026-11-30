@@ -21,13 +21,29 @@
     // level     — на сколько уровней вверх подняться перед удалением
     //             (знак игнорируется: -1 и 1 означают одно и то же).
     const RULES = [
-        { container: 'head',                 elements: ['head__body'],                level: 0 },
-        { container: 'menu',                 elements: ['menu__split'],               level: 0 },
-        { container: 'menu',                 elements: ['menu__case', 'nosort'],      level: 0 },
-        { container: 'explorer-card',        elements: ['explorer-card__head'],       level: 0 },
-        { container: 'explorer__files',      elements: ['explorer__files-head'],      level: 0 },
-        { container: 'explorer__files-body', elements: ['empty'],                     level: -1 },
-        { container: 'torrent-list',         elements: ['watched-history', 'selector'], level: 0 }
+        { container: 'head',                 elements: ['head__head__backward'],      level: 0 },
+        { container: 'head',                 elements: ['head__logo-icon'],           level: 0 },
+        { container: 'head',                 elements: ['head__menu-icon'],           level: 0 },
+        { container: 'head',                 elements: ['head__markers'],             level: 0 },
+        { container: 'head',                 elements: ['head__time'],                level: 0 },
+
+        { container: 'head__actions',        elements: ['black-friday__button'],      level: 0 },
+        { container: 'head__actions',        elements: ['open--broadcast'],           level: 0 },
+        { container: 'head__actions',        elements: ['notice--icon'],              level: 0 },
+        { container: 'head__actions',        elements: ['open--friends'],             level: 0 },
+        { container: 'head__actions',        elements: ['open--open--profile'],       level: 0 },
+        { container: 'head__actions',        elements: ['full--screen'],              level: 0 },
+
+        { container: 'torrent-list',         elements: ['watched-history'],           level: 0 }
+
+        // { container: 'menu',                 elements: ['menu__split'],               level: 0 },
+        // { container: 'menu',                 elements: ['menu__case', 'nosort'],      level: 0 },
+        // { container: 'explorer-card',        elements: ['explorer-card__head'],       level: 0 },
+
+        // { container: 'explorer__files',      elements: ['explorer__files-head'],      level: 0 },
+        // { container: 'explorer__files-body', elements: ['empty'],                     level: -1 }
+
+        
     ].map(compileRule);
 
     const TORRENT_SELECTORS = {
