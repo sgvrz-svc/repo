@@ -5,6 +5,7 @@
     const accent = '#00FF00';
     style.id = id;
     style.textContent = `
+    .torrent-item.focus::after,
     .card.focus .card__view::after, .card.hover .card__view::after {
         top: -0.6em  !important;
         left: -0.6em  !important;
