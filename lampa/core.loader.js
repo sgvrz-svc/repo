@@ -2,23 +2,23 @@
     const BASE = document.currentScript.src;
     const DIR = 'core/';
 
-    const SCRIPTS = [
-        'no-censor.js',
-        'no-trailer.js',
-        'no-autostart.js',
-        'style-torrent.js'
-    ];
+    // const SCRIPTS = [
+    //     'no-censor.js',
+    //     'no-trailer.js',
+    //     'no-autostart.js',
+    //     'style-torrent.js'
+    // ];
 
-    function load(url) {
-        const script = document.createElement('script');
-        script.src = url.href;
-        script.async = false;
-        document.head.appendChild(script);
-    }
+    // function load(url) {
+    //     const script = document.createElement('script');
+    //     script.src = url.href;
+    //     script.async = false;
+    //     document.head.appendChild(script);
+    // }
 
-    SCRIPTS.forEach(function (name) {
-        load(new URL(DIR + name, BASE));
-    });
+    // SCRIPTS.forEach(function (name) {
+    //     load(new URL(DIR + name, BASE));
+    // });
 
     const MIN_SEEDS = 0;
 
@@ -35,6 +35,7 @@
     ];
 
     const RULES = [
+        { container: 'menu',                 elements: ['menu__case'],                level: -1  },
         { container: 'menu',                 elements: ['menu__split'],               level: 0  },
         { container: 'menu',                 elements: ['menu__case', 'nosort'],      level: 0  },
         { container: 'head',                 elements: ['head__backward'],            level: 0  },
@@ -52,11 +53,11 @@
         { container: 'torrent-item',         elements: ['torrent-item__size'],        level: 0  },
         { container: 'torrent-item',         elements: ['torrent-item__grabs'],       level: 0  }, 
         { container: 'torrent-list',         elements: ['watched-history'],           level: 0  },
-        { container: 'items-line__title',    text: ['Комментарии'],                  level: -2 },
-        { container: 'items-line__title',    text: ['Метаданные'],                  level: -2 },
-        { container: 'items-line__title',    text: ['Настроения'],                  level: -2 },
+        { container: 'items-line__title',    text: ['Комментарии'],                   level: -2 },
+        { container: 'items-line__title',    text: ['Метаданные'],                    level: -2 },
+        { container: 'items-line__title',    text: ['Настроения'],                    level: -2 },
         { container: 'items-line__title',    text: ['Рекомендации'],                  level: -2 },
-        { container: 'items-line__title',    text: ['Похожие'],                  level: -2 },
+        { container: 'items-line__title',    text: ['Похожие'],                       level: -2 }
     ];
 
     const remover = new URL(DIR + 'ui-remover.js', BASE);
