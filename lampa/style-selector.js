@@ -6,8 +6,8 @@
     style.id = id;
     style.textContent = `
     .card.focus {
-        border: none !important;
-        box-shadow: none !important;
+        border: ${accent} !important;
+        box-shadow: 0 0 0 0.3em ${accent} !important;
         background: none !important;
         border-color: ${accent} !important;
     }
