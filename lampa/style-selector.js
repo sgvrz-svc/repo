@@ -5,18 +5,6 @@
     const accent = '#00FF00';
     style.id = id;
     style.textContent = `
-    .torrent-item.focus::after,
-    .torrent-item.selector.focus,
-    .torrent-file.selector.focus,
-    .torrent-serial.selector.focus {
-        border: none;
-        box-shadow: 0 0 0 0.3em #FF0000 !important;
-    }
-
-
-
-
-    
     .card.focus .card__view::after, .card.hover .card__view::after {
         top: -0.6em  !important;
         left: -0.6em  !important;
@@ -30,6 +18,20 @@
 })();
 
 
+
+
+    // .torrent-item.focus::after,
+    // .torrent-item.selector.focus,
+    // .torrent-file.selector.focus,
+    // .torrent-serial.selector.focus {
+    //     border: none;
+    //     box-shadow: 0 0 0 0.3em #FF0000 !important;
+    // }
+
+
+
+
+    
 
     // .card.focus .card__view::after,
     // .card.hover .card__view::after,
