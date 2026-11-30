@@ -21,7 +21,7 @@
     // level     — на сколько уровней вверх подняться перед удалением
     //             (знак игнорируется: -1 и 1 означают одно и то же).
     const RULES = [
-        { container: 'head',                 elements: ['head__backward'],      level: 0 },
+        { container: 'head',                 elements: ['head__backward'],            level: 0 },
         { container: 'head',                 elements: ['head__logo-icon'],           level: 0 },
         { container: 'head',                 elements: ['head__menu-icon'],           level: 0 },
         { container: 'head',                 elements: ['head__markers'],             level: 0 },
@@ -31,7 +31,7 @@
         { container: 'head__actions',        elements: ['open--broadcast'],           level: 0 },
         { container: 'head__actions',        elements: ['notice--icon'],              level: 0 },
         { container: 'head__actions',        elements: ['open--friends'],             level: 0 },
-        { container: 'head__actions',        elements: ['open--profile'],       level: 0 },
+        { container: 'head__actions',        elements: ['open--profile'],             level: 0 },
         { container: 'head__actions',        elements: ['full--screen'],              level: 0 },
 
         { container: 'torrent-list',         elements: ['watched-history'],           level: 0 }
