@@ -8,7 +8,8 @@
     .torrent-item.focus::after,
     .torrent-item.selector.focus::after,
     .torrent-file.selector.focus::after,
-    .torrent-serial.selector.focus::after {
+    .torrent-serial.selector.focus::after,
+    .selector.focus::after {
         box-shadow: 0 0 0 0.3em ${accent} !important;
     }
     `;
