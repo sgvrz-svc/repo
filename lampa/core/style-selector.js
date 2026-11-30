@@ -1,6 +1,6 @@
 (function () {
-    const STYLE_ID = 'lampa-style-selector';
-    if (document.getElementById(STYLE_ID)) return;
+    // const STYLE_ID = 'lampa-style-selector';
+    // if (document.getElementById(STYLE_ID)) return;
 
     // const scriptUrl = new URL(document.currentScript.src);
     // const accent = scriptUrl.searchParams.get('accent') || '#00ff00';

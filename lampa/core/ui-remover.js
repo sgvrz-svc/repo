@@ -120,7 +120,7 @@
                 $target.find('*').off();
                 $target.off();
             }
-        } catch (e) {}
+        } catch (e) { }
 
         target.remove();
     }
@@ -151,7 +151,7 @@
                 const enabled = controller && controller.enabled();
 
                 if (enabled && enabled.name) controller.toggle(enabled.name);
-            } catch (e) {}
+            } catch (e) { }
         }, CONFIG.rebuildDelay);
     }
 
@@ -161,7 +161,7 @@
 
     function getText(node, selector) {
         const element = node.querySelector(selector);
-        return (element || node).textContent || '';
+        return element ? (element.textContent || '') : '';
     }
 
     function hasBlockedTitleWord(node) {
