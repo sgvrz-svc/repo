@@ -5,18 +5,14 @@
     const originalPush = Lampa.Activity.push;
 
     function buildTorrentsActivity(movie, page) {
-        const originalTitle = movie.original_title || movie.title || '';
+        const originalTitle = movie.original_title || movie.title;
         const localTitle = movie.title || originalTitle;
 
         return {
-            url: '',
-            title: 'Торренты',
             component: 'torrents',
             search: originalTitle,
             search_one: localTitle,
-            search_two: originalTitle,
-            movie: movie,
-            page: page || 1
+            search_two: originalTitle
         };
     }
 
