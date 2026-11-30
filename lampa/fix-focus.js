@@ -5,19 +5,20 @@
     window.plugin_focus_fix = true;
 
     var log = [];
-    var LOG_LIMIT = 150;
+    var LOG_LIMIT = 300;
     var lastRestore = 0;
+    var domTimer = null;
 
     function dbg() {
         try { return Lampa.Storage.get('focusfix_debug', false); } catch (e) { return false; }
     }
 
-    function push(type, text, silent) {
+    function push(type, text, toast) {
         var line = new Date().toLocaleTimeString() + ' [' + type + '] ' + text;
         log.push(line);
         if (log.length > LOG_LIMIT) log.shift();
         try { console.log('[FocusFix]', line); } catch (e) {}
-        if (!silent && dbg()) {
+        if (toast && dbg()) {
             try { Lampa.Noty.show('FocusFix: ' + text); } catch (e) {}
         }
     }
@@ -29,91 +30,133 @@
         } catch (e) { return 'ошибка enabled()'; }
     }
 
-    function snapshot() {
+    function focusInfo() {
         try {
-            var all = $('body').find('.selector');
-            var vis = all.filter(':visible');
-            return { vis: vis.length, focused: vis.filter('.focus').length };
-        } catch (e) { return { vis: -1, focused: -1 }; }
+            var f = $('body').find('.selector.focus').filter(':visible').first();
+            if (!f.length) return 'фокуса нет';
+            var cls = String(f.attr('class') || '')
+                .replace(/selector|focus/g, '').replace(/\s+/g, ' ').trim();
+            var r = f[0].getBoundingClientRect();
+            return cls.slice(0, 50) + ' rect(' + Math.round(r.left) + ',' +
+                Math.round(r.top) + ' → ' + Math.round(r.right) + ',' + Math.round(r.bottom) + ')';
+        } catch (e) { return '?'; }
     }
 
-    // считаем потерю только когда селекторы на экране есть, а фокуса нет
     function focusLost() {
-        var s = snapshot();
-        return s.vis > 0 && s.focused === 0;
+        try {
+            var f = $('body').find('.selector.focus').filter(':visible');
+            if (!f.length) {
+                return $('body').find('.selector:visible').length > 0;
+            }
+            var r = f[0].getBoundingClientRect();
+            var m = 150;
+            if (r.left < -m || r.top < -m ||
+                r.right > window.innerWidth + m || r.bottom > window.innerHeight + m) {
+                return true;
+            }
+            var acts = $('body').find('.activity');
+            if (acts.length > 1) {
+                var mine = f.first().closest('.activity');
+                if (mine.length && !mine.is(acts.last())) return true;
+            }
+            return false;
+        } catch (e) { return false; }
     }
 
-    function restore(reason) {
-        if (Date.now() - lastRestore < 200) return;
-        lastRestore = Date.now();
+    // модальное окно реально открыто на экране?
+    function modalOnScreen() {
+        try { return $('body').find('.modal').filter(':visible').length > 0; }
+        catch (e) { return false; }
+    }
 
+    function doRestore(reason) {
         if (!window.Lampa || !window.$) return;
         if (!focusLost()) return;
 
-        push('restore', 'ПОТЕРЯ: ' + reason + ' | ctrl: ' + enabledName() + ' | ' + JSON.stringify(snapshot()));
-
         var en = null;
-        try { en = Lampa.Controller.enabled(); } catch (e) {
-            push('restore', 'enabled() ошибка: ' + e);
+        try { en = Lampa.Controller.enabled(); } catch (e) {}
+
+        // === ГЛАВНАЯ ПРАВКА №1: застрявший modal ===
+        // контроллер modal активен, а окна на экране уже нет —
+        // закрываем его состояние штатным методом
+        if (en && en.name === 'modal' && !modalOnScreen()) {
+            push('restore', 'застрял modal, пробую Modal.close()', true);
+            try { Lampa.Modal.close(); } catch (e) {}
+            if (!focusLost()) { push('restore', 'ОК: Modal.close()', true); return; }
+            try { en = Lampa.Controller.enabled(); } catch (e) {}
         }
 
-        // 1) принудительный перезапуск активного контроллера
+        // 1) перезапуск активного контроллера
         if (en && en.controller && typeof en.controller.toggle === 'function') {
-            try { en.controller.toggle(); } catch (e) {
-                push('restore', 'toggle упал: ' + (e && e.message ? e.message : e));
-            }
+            try { en.controller.toggle(); } catch (e) {}
         }
-        if (!focusLost()) { push('restore', 'ОК: перезапуск контроллера'); return; }
+        if (!focusLost()) { push('restore', 'ОК: перезапуск контроллера', true); return; }
 
-        // 2) радикально: переключиться на контроллер меню и обратно —
-        //    обратный toggle принудительно пересобирает коллекцию и фокус
+        // === ГЛАВНАЯ ПРАВКА №2: переключение на menu ===
         if (en && en.name) {
-            try {
-                Lampa.Controller.toggle('menu');
-                setTimeout(function () {
-                    try { Lampa.Controller.toggle(en.name); } catch (e) {}
-                    if (!focusLost()) push('restore', 'ОК: переключение через menu');
-                    else push('restore', 'НЕ ВОССТАНОВЛЕНО — пришлите этот лог!');
-                }, 50);
-            } catch (e) { push('restore', 'ошибка toggle(menu): ' + e); }
+            try { Lampa.Controller.toggle('menu'); } catch (e) {}
+            setTimeout(function () {
+                if (!focusLost()) { push('restore', 'ОК: menu', true); return; }
+                // возвращаемся на контроллер экрана, но НЕ в modal:
+                // в мёртвую модалку возвращаться нельзя
+                var target = en.name !== 'modal' ? en.name : null;
+                if (target) {
+                    try { Lampa.Controller.toggle(target); } catch (e) {}
+                }
+                if (!focusLost()) {
+                    push('restore', 'ОК: возврат в ' + target, true);
+                } else {
+                    push('restore', 'НЕ ВОССТАНОВЛЕНО — пришлите лог!', true);
+                }
+            }, 80);
             return;
         }
 
-        push('restore', 'НЕ ВОССТАНОВЛЕНО: контроллер неактивен — пришлите этот лог!');
+        push('restore', 'НЕ ВОССТАНОВЛЕНО: контроллер неактивен — пришлите лог!', true);
     }
 
-    // тихое логирование переключений контроллеров — основная улика
+    // по клавишам реагируем сразу
+    function restoreNow(reason) {
+        var now = Date.now();
+        if (now - lastRestore < 400) return;
+        lastRestore = now;
+        doRestore(reason);
+    }
+
+    // по DOM — с задержкой-дебаунсом, чтобы не мешать открытию модалок
+    // (ПРАВКА №3: раньше плагин воевал с ещё не отрисовавшимся окном)
+    function restoreLater(reason) {
+        clearTimeout(domTimer);
+        domTimer = setTimeout(function () {
+            doRestore(reason);
+        }, 250);
+    }
+
     if (Lampa.Controller && !Lampa.Controller.__ff_wrapped) {
         Lampa.Controller.__ff_wrapped = true;
-
         var origToggle = Lampa.Controller.toggle;
         Lampa.Controller.toggle = function (name) {
-            push('toggle', enabledName() + ' → ' + name, true);
+            push('toggle', enabledName() + ' → ' + name, false);
             return origToggle.apply(this, arguments);
-        };
-
-        var origAdd = Lampa.Controller.add;
-        Lampa.Controller.add = function (name, calls) {
-            push('add', 'контроллер: ' + name + (calls && calls.invisible ? ' (invisible)' : ''), true);
-            return origAdd.apply(this, arguments);
         };
     }
 
-    // клавиши пульта
     var navCodes = [13, 37, 38, 39, 40, 8, 27, 4, 461, 10009, 166];
     document.addEventListener('keydown', function (e) {
         if (navCodes.indexOf(e.keyCode) === -1 || e.repeat) return;
-        push('key', 'код ' + e.keyCode + ' | ctrl: ' + enabledName() + ' | ' + JSON.stringify(snapshot()), true);
-        restore('нажатие ' + e.keyCode);
+        push('key', 'код ' + e.keyCode + ' | ctrl: ' + enabledName() +
+            ' | фокус: ' + focusInfo(), false);
+        restoreNow('нажатие ' + e.keyCode);
     }, true);
 
-    // смена экранов
     Lampa.Listener.follow('activity', function (e) {
-        push('activity', String(e.type), true);
+        push('activity', String(e.type), false);
+        restoreLater('activity ' + e.type);
     });
 
-    // следим за DOM
-    var observer = new MutationObserver(function () { restore('DOM'); });
+    var observer = new MutationObserver(function () {
+        restoreLater('DOM');
+    });
 
     Lampa.SettingsApi.addComponent({
         component: 'focus_fix',
@@ -124,7 +167,7 @@
     Lampa.SettingsApi.addParam({
         component: 'focus_fix',
         param: { name: 'focusfix_debug', type: 'trigger', default: false },
-        field: { name: 'Отладка (тосты на экране)', description: 'Показывать события восстановления фокуса' }
+        field: { name: 'Отладка (тосты на экране)' }
     });
 
     Lampa.SettingsApi.addParam({
@@ -134,7 +177,7 @@
         onChange: function () {
             try {
                 Lampa.Modal.open({
-                    title: 'Лог FocusFix',
+                    title: 'Лог FocusFix (последние ' + log.length + ')',
                     html: $('<div style="font-size:0.75em;white-space:pre-wrap;max-height:70vh;overflow:auto">' + (log.join('<br>') || 'пусто') + '</div>'),
                     onBack: function () {
                         Lampa.Modal.close();
@@ -147,7 +190,7 @@
 
     function start() {
         observer.observe(document.body, { childList: true, subtree: true });
-        push('init', 'плагин запущен', true);
+        push('init', 'плагин v5 запущен', false);
     }
 
     if (window.appready) start();
