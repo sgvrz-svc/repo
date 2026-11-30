@@ -32,7 +32,7 @@
         { container: 'head__actions',        elements: ['full--screen'],              level: 0 },
         { container: 'head__actions',        elements: ['notice--icon'],              level: 0 },
 
-        { container: 'scroll__content',      elements: ['items-line--type-default'],  level: 0 },
+     // { container: 'scroll__content',      elements: ['items-line--type-default'],  level: 0 },
 
         { container: 'torrent-list',         elements: ['watched-history'],           level: 0 }
     ];
