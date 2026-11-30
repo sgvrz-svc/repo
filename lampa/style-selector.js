@@ -1,7 +1,7 @@
 (function () {
     const id = 'lampa-focus-selector';
     if (document.getElementById(id)) return;
-    const accent = '#ff00ff';
+    const accent = '#00FF00';
     const style = document.createElement('style');
     style.id = id;
     style.textContent = `
