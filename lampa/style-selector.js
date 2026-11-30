@@ -1,16 +1,15 @@
 (function () {
     const id = 'lampa-focus-selector';
     if (document.getElementById(id)) return;
-    const accent = '#00FF00';
     const style = document.createElement('style');
+    const accent = '#00FF00';
     style.id = id;
     style.textContent = `
-    .selector.focus,
     .card.focus {
         border: none !important;
         box-shadow: none !important;
         background: none !important;
-        border-color: none !important;
+        border-color: ${accent} !important;
     }
     `;
     (document.head || document.documentElement).appendChild(style);
