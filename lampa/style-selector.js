@@ -22,7 +22,7 @@
     }
     .card.focus .card__view,
     .card.hover .card__view {
-        box-shadow: тщт !important;
+        box-shadow: none !important;
         border-radius: 1em;
         border-color: #0000FF !important;
     }
