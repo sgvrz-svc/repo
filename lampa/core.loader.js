@@ -25,6 +25,9 @@
     ];
 
     const RULES = [
+        { container: 'menu',                 elements: ['menu__split'],               level: 0 },
+        { container: 'menu',                 elements: ['menu__case', 'nosort'],      level: 0 },
+
         { container: 'head',                 elements: ['head__backward'],            level: 0 },
         { container: 'head',                 elements: ['head__logo-icon'],           level: 0 },
         { container: 'head',                 elements: ['head__menu-icon'],           level: 0 },
