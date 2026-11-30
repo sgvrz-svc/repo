@@ -5,7 +5,7 @@
     // НАСТРОЙКИ
     // =====================================================================
 
-    const MIN_SEEDS = 0;
+    const MIN_SEEDS = 3;
 
     const BLOCKED_TITLE_WORDS = [
         'TSRip',
