@@ -1,95 +1,57 @@
+// Плагин для Lampa: долгое нажатие "назад" -> перезагрузка приложения
 (function () {
     'use strict';
 
-    // Показывает на экране все клавиши и события, которые приходят в приложение.
-    // Удерживайте «Назад» и смотрите, что появится.
+    var HOLD_TIME = 700; // мс удержания, после которого срабатывает перезагрузка
 
-    function init() {
-    var box = document.createElement('div');
-    box.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:999999;' +
-        'max-width:70%;padding:10px 14px;background:rgba(0,0,0,.85);color:#0f0;' +
-        'font:14px/1.4 monospace;white-space:pre-wrap;pointer-events:none;border-radius:6px;';
-    (document.body || document.documentElement).appendChild(box);
-
-    var lines = [];
-    var t0 = 0;
-
-    function log(text) {
-        var now = Date.now();
-        if (!t0 || now - t0 > 3000) { lines = []; t0 = now; }
-        lines.push(((now - t0) + 'ms').padStart(7) + '  ' + text);
-        if (lines.length > 14) lines.shift();
-        box.textContent = lines.join('\n');
+    // Клавиши "назад" на разных платформах: Escape (ПК/Android), 461 (Tizen/LG), 10009 (webOS)
+    function isBackKey(e) {
+        return e.key === 'Escape' || e.key === 'GoBack' ||
+               e.keyCode === 27 || e.keyCode === 461 || e.keyCode === 10009;
     }
 
-    ['keydown', 'keyup'].forEach(function (type) {
-        window.addEventListener(type, function (e) {
-            log(type + ' key=' + e.key + ' code=' + e.code + ' keyCode=' + e.keyCode +
-                (e.repeat ? ' repeat' : ''));
-        }, true);
-    });
+    function reload() {
+        window.location.reload();
+    }
 
-    ['contextmenu', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'pointerdown', 'pointerup']
-        .forEach(function (type) {
-            window.addEventListener(type, function (e) {
-                log(type + ' target=' + (e.target && (e.target.className || e.target.tagName)));
-            }, true);
+    document.addEventListener('keydown', function (e) {
+        if (!isBackKey(e)) return;
+
+        // Метка, чтобы пропустить уже переотправленное нами событие
+        if (e.__backRelay) return;
+
+        // Удержание: браузер шлёт повторные keydown (e.repeat)
+        if (e.repeat) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+        }
+
+        // Первое нажатие: гасим его и запускаем таймер.
+        // До истечения HOLD_TIME Lampa не увидит событие.
+        e.preventDefault();
+        e.stopPropagation();
+
+        clearTimeout(window.__backHold);
+        window.__backHold = setTimeout(function () {
+            reload();
+        }, HOLD_TIME);
+    }, true); // capture — сработаем раньше обработчиков Lampa
+
+    document.addEventListener('keyup', function (e) {
+        if (!isBackKey(e)) return;
+
+        clearTimeout(window.__backHold);
+
+        // Отпустили раньше HOLD_TIME — обычное нажатие.
+        // Переотправляем событие, чтобы Lampa обработала "назад" как обычно.
+        var relay = new KeyboardEvent('keydown', {
+            key: e.key || 'Escape',
+            keyCode: e.keyCode,
+            bubbles: true,
+            cancelable: true
         });
-
-
-    // --- перехват вызовов Lampa: видно, что вызывает кнопка «Назад» ---
-    function describe(v) {
-        if (typeof v === 'string') return JSON.stringify(v);
-        if (typeof v === 'function') return 'fn';
-        if (v && typeof v === 'object') {
-            var k = Object.keys(v).slice(0, 4).join(',');
-            return '{' + k + '}';
-        }
-        return String(v);
-    }
-
-    function wrap(obj, name, label) {
-        if (!obj || typeof obj[name] !== 'function' || obj[name].__dbg) return;
-        var orig = obj[name];
-        var w = function () {
-            var args = Array.prototype.slice.call(arguments, 0, 3).map(describe).join(', ');
-            log('CALL ' + label + '.' + name + '(' + args + ')');
-            return orig.apply(this, arguments);
-        };
-        w.__dbg = true;
-        obj[name] = w;
-    }
-
-    function hookLampa() {
-        if (!window.Lampa) return false;
-        var L = window.Lampa;
-        wrap(L.Controller, 'back', 'Controller');
-        wrap(L.Controller, 'toggle', 'Controller');
-        wrap(L.Controller, 'long', 'Controller');
-        wrap(L.Activity, 'backward', 'Activity');
-        wrap(L.Activity, 'push', 'Activity');
-        wrap(L.Select, 'show', 'Select');
-        wrap(L.Modal, 'open', 'Modal');
-        wrap(L.Menu, 'open', 'Menu');
-        wrap(L.Menu, 'show', 'Menu');
-        return true;
-    }
-
-    var tries = 0;
-    var iv = setInterval(function () {
-        if (hookLampa() || ++tries > 40) {
-            clearInterval(iv);
-            log(window.Lampa ? 'hook Lampa OK' : 'Lampa не найдена');
-        }
-    }, 500);
-
-    ['popstate', 'hashchange', 'visibilitychange', 'blur', 'focus'].forEach(function (type) {
-        window.addEventListener(type, function () { log('event ' + type); }, true);
-    });
-
-    log('debug-keys загружен. Подержите «Назад».');
-    }
-
-    if (document.body) init();
-    else document.addEventListener('DOMContentLoaded', init);
+        relay.__backRelay = true;
+        document.body.dispatchEvent(relay);
+    }, true);
 })();
