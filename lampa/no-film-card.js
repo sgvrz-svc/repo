@@ -1,6 +1,6 @@
 (function () {
     if (!window.Lampa || !Lampa.Activity || window.skipDescriptionTorrentsLoaded) return;
-    window.skipDescriptionTorrentsLoaded = true;
+    // window.skipDescriptionTorrentsLoaded = true;
 
     const originalPush = Lampa.Activity.push;
 
