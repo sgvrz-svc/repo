@@ -1,11 +1,10 @@
 (function () {
-    const STYLE_ID = 'lampa-focus-highlight';
-
-    const scriptUrl = new URL(document.currentScript.src);
-    const accent = scriptUrl.searchParams.get('accent') || '#00ff00';
-    const accent = '#00ff00';
-    
+    const STYLE_ID = 'lampa-style-selector';
     if (document.getElementById(STYLE_ID)) return;
+
+    const accent = '#00ff00';
+    // const scriptUrl = new URL(document.currentScript.src);
+    // const accent = scriptUrl.searchParams.get('accent') || '#00ff00';
 
     const style = document.createElement('style');
     style.id = STYLE_ID;
