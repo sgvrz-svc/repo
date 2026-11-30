@@ -43,7 +43,7 @@
         { container: 'torrent-item',         elements: ['torrent-item__size'],        level: 0 },
         { container: 'torrent-item',         elements: ['torrent-item__grabs'],       level: 0 }, 
         
-        { container: 'torrent-list',         elements: ['watched-history'],           level: 0 },
+        { container: 'torrent-list',         elements: ['watched-history'],           level: 0 }
 
         // { container: 'scroll__body',         elements: ['items-line', 'items-line--type-default'],           level: 0 }
     ];
