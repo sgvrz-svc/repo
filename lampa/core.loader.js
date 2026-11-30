@@ -35,7 +35,7 @@
     ];
 
     const RULES = [
-        { container: 'menu',                 elements: ['menu__case'],                level: -1  },
+        { container: 'wrap',                 elements: ['wrap__left'],                level: 0  },
         { container: 'menu',                 elements: ['menu__split'],               level: 0  },
         { container: 'menu',                 elements: ['menu__case', 'nosort'],      level: 0  },
         { container: 'head',                 elements: ['head__backward'],            level: 0  },
