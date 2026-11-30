@@ -1,5 +1,7 @@
 (function () {
+    const BASE = document.currentScript.src;
     const DIR = 'core/';
+
     const SCRIPTS = [
         'no-censor.js',
         'no-trailer.js',
@@ -7,20 +9,15 @@
         'focus-border-style.js'
     ];
 
-    SCRIPTS.forEach(function (name) {
-        const script = document.createElement('script');
-        script.src = new URL(DIR + name, document.currentScript.src).href;
-        script.async = false;
-        document.head.appendChild(script);
-    });
-
     const MIN_SEEDS = 0;
+
     const BLOCKED_TITLE_WORDS = [
-        'TSRip', 
-        'CAMRip', 
-        'TS-Rip', 
+        'TSRip',
+        'CAMRip',
+        'TS-Rip',
         'CAM-Rip'
     ];
+    
     const RULES = [
         { container: 'head',                 elements: ['head__backward'],            level: 0 },
         { container: 'head',                 elements: ['head__logo-icon'],           level: 0 },
@@ -35,18 +32,25 @@
         { container: 'head__actions',        elements: ['open--profile'],             level: 0 },
         { container: 'head__actions',        elements: ['full--screen'],              level: 0 },
 
-
         { container: 'scroll__content',      elements: ['items-line--type-default'],  level: 0 },
 
         { container: 'torrent-list',         elements: ['watched-history'],           level: 0 }
     ];
 
-    const coreUrl = new URL('/core/ui-remover.js', document.currentScript.src);
-    coreUrl.searchParams.set('minSeeds', MIN_SEEDS);
-    coreUrl.searchParams.set('blockedTitleWords', JSON.stringify(BLOCKED_TITLE_WORDS));
-    coreUrl.searchParams.set('rules', JSON.stringify(RULES));
+    function load(url) {
+        const script = document.createElement('script');
+        script.src = url.href;
+        script.async = false;
+        document.head.appendChild(script);
+    }
 
-    const script = document.createElement('script');
-    script.src = coreUrl.href;
-    document.head.appendChild(script);
+    SCRIPTS.forEach(function (name) {
+        load(new URL(DIR + name, BASE));
+    });
+
+    const remover = new URL(DIR + 'ui-remover.js', BASE);
+    remover.searchParams.set('minSeeds', MIN_SEEDS);
+    remover.searchParams.set('blockedTitleWords', JSON.stringify(BLOCKED_TITLE_WORDS));
+    remover.searchParams.set('rules', JSON.stringify(RULES));
+    load(remover);
 })();
