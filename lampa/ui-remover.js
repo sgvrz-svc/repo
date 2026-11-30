@@ -41,7 +41,9 @@
         { container: 'items-line__title',    text: ['Метаданные'],                    level: -2 },
         { container: 'items-line__title',    text: ['Настроения'],                    level: -2 },
         { container: 'items-line__title',    text: ['Рекомендации'],                  level: -2 },
-        { container: 'items-line__title',    text: ['Похожие'],                       level: -2 }
+        { container: 'items-line__title',    text: ['Похожие'],                       level: -2 },
+        { container: 'explorer__files',      elements: ['explorer__files-head'],      level: 0  },
+        { container: 'explorer__files-body', elements: ['empty'],                     level: -1 }
     ];
 
     const CONFIG = {
