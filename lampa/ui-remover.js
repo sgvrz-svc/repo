@@ -82,11 +82,10 @@
     // DOM-утилиты
     // =====================================================================
 
-    // Классы в правиле — «любой из», поэтому через запятую
     function classSelector(classes) {
         return [].concat(classes)
             .map(function (name) { return '.' + CSS.escape(name); })
-            .join(',');
+            .join('');
     }
 
     function normalizeText(value) {
@@ -242,50 +241,10 @@
         rebuildTimer = setTimeout(function () {
             try {
                 const controller = window.Lampa && Lampa.Controller;
-                if (!controller || !controller.enabled) return;
-
-                const enabled = controller.enabled();
-                if (!enabled || !enabled.name) return;
-
-                // 1. Запоминаем живой фокус ДО пересборки
-                const focused = document.querySelector('.focus');
-                const keep = (focused && focused.isConnected && focused.classList.contains('selector'))
-                    ? focused
-                    : null;
-
-                // 2. Пересобираем коллекцию активного контроллера.
-                //    Сначала пробуем пересобрать напрямую без toggle —
-                //    это убирает лишний перескок фокуса на первый элемент
-                let rebuilt = false;
-
-                try {
-                    const ctrl = enabled.controller || enabled.html;
-                    const root = ctrl && (ctrl.length !== undefined ? ctrl[0] : ctrl);
-
-                    if (root && root.nodeType === 1 && root.isConnected) {
-                        controller.collectionSet(root, false, true);
-                        rebuilt = true;
-                    }
-                } catch (e) { }
-
-                // 3. Запасной путь — переактивация контроллера
-                if (!rebuilt) controller.toggle(enabled.name);
-
-                // 4. Возвращаем фокус на прежний элемент —
-                //    hover:focus заставит scroll пересчитаться под новую разметку
-                if (keep && keep.isConnected && keep.classList.contains('selector')) {
-                    controller.collectionFocus(keep);
-                }
+                const enabled = controller && controller.enabled();
+                if (enabled && enabled.name) controller.toggle(enabled.name);
             } catch (e) { }
         }, CONFIG.rebuildDelay);
-    }
-
-    function updateHeights() {
-        try {
-            if (window.Lampa && Lampa.Layer && Lampa.Layer.update) {
-                Lampa.Layer.update();
-            }
-        } catch (e) { }
     }
 
     // =====================================================================
@@ -392,32 +351,16 @@
             removedTorrents = destroyAll(torrentTargets);
         }
 
-        if (removedUi || removedTorrents) {
-            updateHeights();
-            scheduleRebuild();
-        }
+        if (removedUi || removedTorrents) scheduleRebuild();
     }
 
     function observe() {
-        let frame = null;
-        const roots = new Set();
-
         const observer = new MutationObserver(function (mutations) {
             mutations.forEach(function (mutation) {
-                if (mutation.type !== 'childList' || !mutation.addedNodes.length) return;
-
                 mutation.addedNodes.forEach(function (node) {
-                    roots.add(node.nodeType === 1 ? node : (node.parentElement || document.body));
+                    process(node.nodeType === 3 ? node.parentElement : node);
                 });
             });
-
-            if (!frame) {
-                frame = requestAnimationFrame(function () {
-                    frame = null;
-                    roots.forEach(process);
-                    roots.clear();
-                });
-            }
         });
 
         observer.observe(document.body, { childList: true, subtree: true });
@@ -439,7 +382,7 @@
         Lampa.Manifest.plugins.cleanup_ui_torrents = {
             type: 'other',
             name: 'UI cleanup + torrent filters',
-            version: '2.6.0',
+            version: '2.5.0',
             description: 'Удаляет элементы интерфейса и торренты по сидам, размеру и словам в названии'
         };
     }
