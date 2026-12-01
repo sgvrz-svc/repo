@@ -21,8 +21,7 @@
         { container: '.items-line__title', level: -2, partial: true, text: ['сезон'] },
         {
             container: '.items-line__title', level: -2,
-            text: ['комментарии', 'метаданные', 'настроения', 'коллекция', 'рекомендации', 'похожие']
-            // 'режиссер', 'актеры'
+            text: ['комментарии', 'метаданные', 'настроения', 'режиссер', 'актеры', 'коллекция', 'рекомендации', 'похожие']
         }
     ];
 
@@ -134,18 +133,33 @@
         }, 30);
     }
 
+    function isCardOpen() {
+        const card = document.querySelector('.full-start-new');
+        return Boolean(card && card.offsetParent);
+    }
+
     function guardItemsLine() {
         const original = Lampa.Controller.toggle;
 
         Lampa.Controller.toggle = function (name) {
-            const card = document.querySelector('.full-start-new');
-
-            if (name === 'items_line' && card && card.offsetParent) {
-                arguments[0] = 'full_descr';
-            }
-
+            if (name === 'items_line' && isCardOpen()) arguments[0] = 'full_descr';
             return original.apply(this, arguments);
         };
+    }
+
+    function blockDownOnCard() {
+        window.addEventListener('keydown', function (e) {
+            if (e.keyCode !== 40 && e.key !== 'ArrowDown') return;
+            if (!isCardOpen()) return;
+
+            const enabled = Lampa.Controller.enabled();
+            const name = enabled && enabled.name;
+
+            if (name === 'full_descr' || name === 'items_line') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        }, true);
     }
 
     function process(root) {
@@ -164,7 +178,10 @@
     }
 
     function start() {
-        try { guardItemsLine(); } catch (e) { }
+        try {
+            guardItemsLine();
+            blockDownOnCard();
+        } catch (e) { }
 
         process(document.body);
 
