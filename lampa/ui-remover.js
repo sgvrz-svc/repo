@@ -7,22 +7,39 @@
     const BLOCKED_TRACKER = ['toloka', 'mazepa'];
 
     const RULES = [
-        { container: '.menu', selector: '.menu__split, .menu__case.nosort' },
-        { container: '.head', selector: '.head__body, .head__backward, .head__logo-icon, .head__menu-icon, .head__markers, .head__time' },
-        { container: '.head__body', selector: '.head__title', level: 1 },
-        { container: '.head__actions', selector: '.black-friday__button, .open--broadcast, .open--friends, .open--profile, .full--screen, .notice--icon' },
-        { container: '.full-start-new__buttons', selector: '.button--book, .button--subscribe, .button--options' },
-        { container: '.torrent-item', selector: '.torrent-item__grabs' },
-        { container: '.torrent-list', selector: '.watched-history' },
-        { container: '.full-descr', selector: '.full-descr__tags' },
-        { container: '.explorer-card', selector: '.explorer-card__head' },
-        { container: '.explorer__files', selector: '.explorer__files-head' },
-        { container: '.explorer__files-body', selector: '.empty', level: -1 },
-        { container: '.items-line__title', level: -2, partial: true, text: ['сезон'] },
-        {
-            container: '.items-line__title', level: -2,
-            text: ['комментарии', 'метаданные', 'настроения', 'режиссер', 'актеры', 'коллекция', 'рекомендации', 'похожие']
-        }
+        { container: 'menu',                    elements: ['menu__split'],           level: 0  },
+        { container: 'menu',                    elements: ['menu__case', 'nosort'],  level: 0  },
+        { container: 'head',                    elements: ['head__body'],            level: 0  },
+        { container: 'head',                    elements: ['head__backward'],        level: 0  },
+        { container: 'head',                    elements: ['head__logo-icon'],       level: 0  },
+        { container: 'head',                    elements: ['head__menu-icon'],       level: 0  },
+        { container: 'head',                    elements: ['head__markers'],         level: 0  },
+        { container: 'head',                    elements: ['head__time'],            level: 0  },
+        { container: 'head__body',              elements: ['head__title'],           level: 1  },
+        { container: 'head__actions',           elements: ['black-friday__button'],  level: 0  },
+        { container: 'head__actions',           elements: ['open--broadcast'],       level: 0  },
+        { container: 'head__actions',           elements: ['open--friends'],         level: 0  },
+        { container: 'head__actions',           elements: ['open--profile'],         level: 0  },
+        { container: 'head__actions',           elements: ['full--screen'],          level: 0  },
+        { container: 'head__actions',           elements: ['notice--icon'],          level: 0  },
+        { container: 'full-start-new__buttons', elements: ['button--book'],          level: 0  },
+        { container: 'full-start-new__buttons', elements: ['button--subscribe'],     level: 0  },
+        { container: 'full-start-new__buttons', elements: ['button--options'],       level: 0  },
+        { container: 'torrent-item',            elements: ['torrent-item__grabs'],   level: 0  },
+        { container: 'torrent-list',            elements: ['watched-history'],       level: 0  },
+        { container: 'full-descr',              elements: ['full-descr__tags'],      level: 0  },
+        { container: 'items-line__title',       text: ['Сезон'], partial: true,      level: -2 },
+        { container: 'items-line__title',       text: ['Комментарии'],               level: -2 },
+        { container: 'items-line__title',       text: ['Метаданные'],                level: -2 },
+        { container: 'items-line__title',       text: ['Настроения'],                level: -2 },
+        { container: 'items-line__title',       text: ['Режиссер'],                  level: -2 },
+        { container: 'items-line__title',       text: ['Актеры'],                    level: -2 },
+        { container: 'items-line__title',       text: ['Коллекция'],                 level: -2 },
+        { container: 'items-line__title',       text: ['Рекомендации'],              level: -2 },
+        { container: 'items-line__title',       text: ['Похожие'],                   level: -2 },
+        { container: 'explorer-card',           elements: ['explorer-card__head'],   level: 0  },
+        { container: 'explorer__files',         elements: ['explorer__files-head'],  level: 0  },
+        { container: 'explorer__files-body',    elements: ['empty'],                 level: -1 }
     ];
 
     const SIZE_REGEX = /(\d+(?:[.,]\d+)?)\s*(tb|тб|gb|гб)/i;
