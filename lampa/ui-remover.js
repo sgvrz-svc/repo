@@ -7,6 +7,10 @@
 
     const MIN_SEEDS = 3;
 
+    // Максимальный размер раздачи в ГБ (0 — фильтр отключён)
+    const MAX_SIZE_GB = 15;
+
+    // Регистр не важен
     const BLOCKED_TITLE_WORDS = [
         'TSRip',
         'CAMRip',
@@ -59,6 +63,7 @@
 
     const CONFIG = {
         minSeeds: MIN_SEEDS,
+        maxSizeGb: MAX_SIZE_GB,
         blockedTitleWords: BLOCKED_TITLE_WORDS,
         blockedTrackerWords: BLOCKED_TRACKER_WORDS,
         rebuildDelay: 30
@@ -68,7 +73,8 @@
         item: '.torrent-item',
         title: '.torrent-item__title, .torrent-item__name',
         seeds: '.torrent-item__seeds',
-        tracker: '.torrent-item__tracker'
+        tracker: '.torrent-item__tracker',
+        size: '.torrent-item__size'
     };
 
     // =====================================================================
@@ -277,9 +283,49 @@
         return Boolean(match) && parseInt(match[0], 10) < CONFIG.minSeeds;
     }
 
+    // Размер в ГБ из текста вида "12.5 GB", "15,3 Гб", "800 MB"; null — не распознан
+    const SIZE_REGEX = /(\d+(?:[.,]\d+)?)\s*(tb|тб|gb|гб|mb|мб|kb|кб)/i;
+
+    const SIZE_TO_GB = {
+        tb: 1024,
+        'тб': 1024,
+        gb: 1,
+        'гб': 1,
+        mb: 1 / 1024,
+        'мб': 1 / 1024,
+        kb: 1 / (1024 * 1024),
+        'кб': 1 / (1024 * 1024)
+    };
+
+    function parseSizeGb(text) {
+        const match = String(text || '').match(SIZE_REGEX);
+        if (!match) return null;
+
+        const value = parseFloat(match[1].replace(',', '.'));
+        const factor = SIZE_TO_GB[match[2].toLowerCase()];
+
+        if (isNaN(value) || !factor) return null;
+        return value * factor;
+    }
+
+    function isTooBig(node) {
+        if (!(CONFIG.maxSizeGb > 0)) return false;
+
+        const sizeElement = node.querySelector(TORRENT_SELECTORS.size);
+        if (!sizeElement) return false;
+
+        const sizeGb = parseSizeGb(sizeElement.textContent);
+        return sizeGb !== null && sizeGb > CONFIG.maxSizeGb;
+    }
+
     function collectTorrentTargets(root, targets) {
         queryWithSelf(root, TORRENT_SELECTORS.item).forEach(function (node) {
-            if (hasTooFewSeeds(node) || hasBlockedTitleWord(node) || hasBlockedTrackerWord(node)) {
+            if (
+                hasTooFewSeeds(node) ||
+                isTooBig(node) ||
+                hasBlockedTitleWord(node) ||
+                hasBlockedTrackerWord(node)
+            ) {
                 targets.add(node);
             }
         });
@@ -335,8 +381,8 @@
         Lampa.Manifest.plugins.cleanup_ui_torrents = {
             type: 'other',
             name: 'UI cleanup + torrent filters',
-            version: '2.4.1',
-            description: 'Удаляет элементы интерфейса и торренты по сидам и словам в названии'
+            version: '2.5.0',
+            description: 'Удаляет элементы интерфейса и торренты по сидам, размеру и словам в названии'
         };
     }
 
