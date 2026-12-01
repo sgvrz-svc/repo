@@ -15,7 +15,8 @@
         'TSRip',
         'CAMRip',
         'TS-Rip',
-        'CAM-Rip'
+        'CAM-Rip',
+        'TeleSynch'
     ];
 
     const BLOCKED_TRACKER_WORDS = [
