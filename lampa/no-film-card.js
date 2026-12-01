@@ -9,6 +9,24 @@
         return !!(card.name || card.first_air_date || card.number_of_seasons || card.episode_run_time);
     }
 
+    function hasRuntime(card) {
+        return !!(card.runtime || (card.episode_run_time && card.episode_run_time.length));
+    }
+
+    // объединяем догруженные данные с исходной карточкой, чтобы не потерять даты (год для парсера)
+    function mergeMovie(card, data) {
+        var full = (data && data.movie) || data || {};
+        var movie = $.extend({}, card, full);
+
+        if (!movie.release_date) movie.release_date = card.release_date || full.release_date;
+        if (!movie.first_air_date) movie.first_air_date = card.first_air_date || full.first_air_date;
+
+        if (!movie.runtime && movie.episode_run_time && movie.episode_run_time.length) {
+            movie.runtime = movie.episode_run_time[0];
+        }
+        return movie;
+    }
+
     function openTorrents(movie) {
         var title = movie.title || movie.name || '';
         var original = movie.original_title || movie.original_name || '';
@@ -36,15 +54,16 @@
         function open(movie) {
             if (done) return;
             done = true;
-            openTorrents(movie || card);
+            openTorrents(movie);
         }
 
-        if (card.runtime || (card.episode_run_time && card.episode_run_time.length)) {
-            return open(card);
+        // карточка уже полная: открываем сразу
+        if (hasRuntime(card)) {
+            return open(mergeMovie(card, null));
         }
 
         // страховка: если догрузка зависла, открываем с тем, что есть
-        setTimeout(function () { open(card); }, 3000);
+        setTimeout(function () { open(mergeMovie(card, null)); }, 3000);
 
         try {
             Lampa.Api.full({
@@ -53,12 +72,12 @@
                 source: activity.source || card.source || 'tmdb',
                 card: card
             }, function (data) {
-                open((data && data.movie) || data || card);
+                open(mergeMovie(card, data));
             }, function () {
-                open(card);
+                open(mergeMovie(card, null));
             });
         } catch (e) {
-            open(card);
+            open(mergeMovie(card, null));
         }
     };
 })();
