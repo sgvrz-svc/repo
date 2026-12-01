@@ -12,8 +12,8 @@
   // Thresholds
   var TH = {
     seeds: { danger_below: 5, good_from: 10, top_from: 15 },
-    bitrate: { warn_from: 10, orange_from: 20, danger_from: 30 },
-    size: { mid_from_gb: 10, high_from_gb: 15, top_from_gb: 20 },
+    bitrate: { warn_from: 5, orange_from: 10, danger_from: 15 },
+    size: { mid_from_gb: 5, high_from_gb: 7, top_from_gb: 10 },
     peers: { high_from: 10 }
   };
 
