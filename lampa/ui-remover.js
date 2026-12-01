@@ -128,29 +128,23 @@
         timer = setTimeout(function () {
             try {
                 const enabled = Lampa.Controller.enabled();
-                if (!enabled || !enabled.name) return;
-
-                if (!document.querySelector('.selector.focus')) {
-                    document.querySelectorAll('.focus').forEach(function (n) {
-                        n.classList.remove('focus');
-                    });
-                }
-
-                Lampa.Controller.toggle(enabled.name);
+                if (enabled && enabled.name) Lampa.Controller.toggle(enabled.name);
             } catch (e) { }
-        }, 150);
+        }, 30);
     }
 
-    function blockEmptyControllers() {
-        const dead = { full_descr: '.full-descr .selector', items_line: '.items-line .selector' };
+    function guardItemsLine() {
+        const original = Lampa.Controller.toggle;
 
-        Lampa.Controller.listener.follow('toggle', function (e) {
-            const sel = dead[e.name];
+        Lampa.Controller.toggle = function (name) {
             const card = document.querySelector('.full-start-new');
-            if (!sel || !card || card.parentElement.querySelector(sel)) return;
 
-            setTimeout(function () { Lampa.Controller.toggle('full_start'); }, 0);
-        });
+            if (name === 'items_line' && card && card.offsetParent) {
+                arguments[0] = 'full_descr';
+            }
+
+            return original.apply(this, arguments);
+        };
     }
 
     function process(root) {
@@ -169,7 +163,7 @@
     }
 
     function start() {
-        try { blockEmptyControllers(); } catch (e) { }
+        try { guardItemsLine(); } catch (e) { }
 
         process(document.body);
 
