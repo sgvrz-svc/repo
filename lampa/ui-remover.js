@@ -7,39 +7,39 @@
     const BLOCKED_TRACKER = ['toloka', 'mazepa'];
 
     const RULES = [
-        { container: 'menu',                    elements: ['menu__split'],           level: 0  },
-        { container: 'menu',                    elements: ['menu__case', 'nosort'],  level: 0  },
-        { container: 'head',                    elements: ['head__body'],            level: 0  },
-        { container: 'head',                    elements: ['head__backward'],        level: 0  },
-        { container: 'head',                    elements: ['head__logo-icon'],       level: 0  },
-        { container: 'head',                    elements: ['head__menu-icon'],       level: 0  },
-        { container: 'head',                    elements: ['head__markers'],         level: 0  },
-        { container: 'head',                    elements: ['head__time'],            level: 0  },
-        { container: 'head__body',              elements: ['head__title'],           level: 1  },
-        { container: 'head__actions',           elements: ['black-friday__button'],  level: 0  },
-        { container: 'head__actions',           elements: ['open--broadcast'],       level: 0  },
-        { container: 'head__actions',           elements: ['open--friends'],         level: 0  },
-        { container: 'head__actions',           elements: ['open--profile'],         level: 0  },
-        { container: 'head__actions',           elements: ['full--screen'],          level: 0  },
-        { container: 'head__actions',           elements: ['notice--icon'],          level: 0  },
-        { container: 'full-start-new__buttons', elements: ['button--book'],          level: 0  },
-        { container: 'full-start-new__buttons', elements: ['button--subscribe'],     level: 0  },
-        { container: 'full-start-new__buttons', elements: ['button--options'],       level: 0  },
-        { container: 'torrent-item',            elements: ['torrent-item__grabs'],   level: 0  },
-        { container: 'torrent-list',            elements: ['watched-history'],       level: 0  },
-        { container: 'full-descr',              elements: ['full-descr__tags'],      level: 0  },
-        { container: 'items-line__title',       text: ['Сезон'], partial: true,      level: -2 },
-        { container: 'items-line__title',       text: ['Комментарии'],               level: -2 },
-        { container: 'items-line__title',       text: ['Метаданные'],                level: -2 },
-        { container: 'items-line__title',       text: ['Настроения'],                level: -2 },
-        { container: 'items-line__title',       text: ['Режиссер'],                  level: -2 },
-        { container: 'items-line__title',       text: ['Актеры'],                    level: -2 },
-        { container: 'items-line__title',       text: ['Коллекция'],                 level: -2 },
-        { container: 'items-line__title',       text: ['Рекомендации'],              level: -2 },
-        { container: 'items-line__title',       text: ['Похожие'],                   level: -2 },
-        { container: 'explorer-card',           elements: ['explorer-card__head'],   level: 0  },
-        { container: 'explorer__files',         elements: ['explorer__files-head'],  level: 0  },
-        { container: 'explorer__files-body',    elements: ['empty'],                 level: -1 }
+        { container: 'menu', elements: ['menu__split'], level: 0 },
+        { container: 'menu', elements: ['menu__case', 'nosort'], level: 0 },
+        { container: 'head', elements: ['head__body'], level: 0 },
+        { container: 'head', elements: ['head__backward'], level: 0 },
+        { container: 'head', elements: ['head__logo-icon'], level: 0 },
+        { container: 'head', elements: ['head__menu-icon'], level: 0 },
+        { container: 'head', elements: ['head__markers'], level: 0 },
+        { container: 'head', elements: ['head__time'], level: 0 },
+        { container: 'head__body', elements: ['head__title'], level: 1 },
+        { container: 'head__actions', elements: ['black-friday__button'], level: 0 },
+        { container: 'head__actions', elements: ['open--broadcast'], level: 0 },
+        { container: 'head__actions', elements: ['open--friends'], level: 0 },
+        { container: 'head__actions', elements: ['open--profile'], level: 0 },
+        { container: 'head__actions', elements: ['full--screen'], level: 0 },
+        { container: 'head__actions', elements: ['notice--icon'], level: 0 },
+        { container: 'full-start-new__buttons', elements: ['button--book'], level: 0 },
+        { container: 'full-start-new__buttons', elements: ['button--subscribe'], level: 0 },
+        { container: 'full-start-new__buttons', elements: ['button--options'], level: 0 },
+        { container: 'torrent-item', elements: ['torrent-item__grabs'], level: 0 },
+        { container: 'torrent-list', elements: ['watched-history'], level: 0 },
+        { container: 'full-descr', elements: ['full-descr__tags'], level: 0 },
+        { container: 'items-line__title', text: ['Сезон'], partial: true, level: -2 },
+        { container: 'items-line__title', text: ['Комментарии'], level: -2 },
+        { container: 'items-line__title', text: ['Метаданные'], level: -2 },
+        { container: 'items-line__title', text: ['Настроения'], level: -2 },
+        { container: 'items-line__title', text: ['Режиссер'], level: -2 },
+        { container: 'items-line__title', text: ['Актеры'], level: -2 },
+        { container: 'items-line__title', text: ['Коллекция'], level: -2 },
+        { container: 'items-line__title', text: ['Рекомендации'], level: -2 },
+        { container: 'items-line__title', text: ['Похожие'], level: -2 },
+        { container: 'explorer-card', elements: ['explorer-card__head'], level: 0 },
+        { container: 'explorer__files', elements: ['explorer__files-head'], level: 0 },
+        { container: 'explorer__files-body', elements: ['empty'], level: -1 }
     ];
 
     const SIZE_REGEX = /(\d+(?:[.,]\d+)?)\s*(tb|тб|gb|гб)/i;
@@ -145,9 +145,17 @@
         timer = setTimeout(function () {
             try {
                 const enabled = Lampa.Controller.enabled();
-                if (enabled && enabled.name) Lampa.Controller.toggle(enabled.name);
+                if (!enabled || !enabled.name) return;
+
+                if (!document.querySelector('.selector.focus')) {
+                    document.querySelectorAll('.focus').forEach(function (n) {
+                        n.classList.remove('focus');
+                    });
+                }
+
+                Lampa.Controller.toggle(enabled.name);
             } catch (e) { }
-        }, 30);
+        }, 150);
     }
 
     function process(root) {
