@@ -4,13 +4,22 @@
 
     var originalPush = Lampa.Activity.push;
 
+    function isTv(card, activity) {
+        if (activity.method) return activity.method === 'tv';
+        return !!(card.name || card.first_air_date || card.number_of_seasons || card.episode_run_time);
+    }
+
     function openTorrents(movie) {
+        var title = movie.title || movie.name || '';
+        var original = movie.original_title || movie.original_name || '';
+
         originalPush.call(Lampa.Activity, {
             url: '',
             title: Lampa.Lang.translate('title_torrents'),
             component: 'torrents',
-            search_one: movie.title || movie.name,
-            search_two: movie.original_title || movie.original_name,
+            search: title,
+            search_one: title,
+            search_two: original,
             movie: movie,
             page: 1
         });
@@ -22,26 +31,34 @@
         }
 
         var card = activity.card;
+        var done = false;
 
-        // если runtime уже есть, открываем сразу
-        if (card.runtime || (card.episode_run_time && card.episode_run_time.length)) {
-            return openTorrents(card);
+        function open(movie) {
+            if (done) return;
+            done = true;
+            openTorrents(movie || card);
         }
 
-        // иначе догружаем полные данные (нужны runtime для битрейта и описание)
+        if (card.runtime || (card.episode_run_time && card.episode_run_time.length)) {
+            return open(card);
+        }
+
+        // страховка: если догрузка зависла, открываем с тем, что есть
+        setTimeout(function () { open(card); }, 3000);
+
         try {
             Lampa.Api.full({
                 id: card.id,
-                method: activity.method || (card.name ? 'tv' : 'movie'),
+                method: isTv(card, activity) ? 'tv' : 'movie',
                 source: activity.source || card.source || 'tmdb',
                 card: card
             }, function (data) {
-                openTorrents((data && data.movie) || card);
+                open((data && data.movie) || data || card);
             }, function () {
-                openTorrents(card);
+                open(card);
             });
         } catch (e) {
-            openTorrents(card);
+            open(card);
         }
     };
 })();
