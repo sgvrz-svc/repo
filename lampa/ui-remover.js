@@ -1,403 +1,175 @@
 (function () {
     'use strict';
 
-    // =====================================================================
-    // НАСТРОЙКИ
-    // =====================================================================
-
     const MIN_SEEDS = 3;
-
-    // Максимальный размер раздачи в ГБ (0 — фильтр отключён)
     const MAX_SIZE_GB = 15;
+    const BLOCKED_TITLE = ['tsrip', 'camrip', 'ts-rip', 'cam-rip', 'telesynch'];
+    const BLOCKED_TRACKER = ['toloka', 'mazepa'];
 
-    // Регистр не важен
-    const BLOCKED_TITLE_WORDS = [
-        'TSRip',
-        'CAMRip',
-        'TS-Rip',
-        'CAM-Rip',
-        'TeleSynch'
+    const RULES = [
+        { container: '.menu', selector: '.menu__split, .menu__case.nosort' },
+        { container: '.head', selector: '.head__body, .head__backward, .head__logo-icon, .head__menu-icon, .head__markers, .head__time' },
+        { container: '.head__body', selector: '.head__title', level: 1 },
+        { container: '.head__actions', selector: '.black-friday__button, .open--broadcast, .open--friends, .open--profile, .full--screen, .notice--icon' },
+        { container: '.full-start-new__buttons', selector: '.button--book, .button--subscribe, .button--options' },
+        { container: '.torrent-item', selector: '.torrent-item__grabs' },
+        { container: '.torrent-list', selector: '.watched-history' },
+        { container: '.full-descr', selector: '.full-descr__tags' },
+        { container: '.explorer-card', selector: '.explorer-card__head' },
+        { container: '.explorer__files', selector: '.explorer__files-head' },
+        { container: '.explorer__files-body', selector: '.empty', level: -1 },
+        { container: '.items-line__title', level: -2, partial: true, text: ['сезон'] },
+        {
+            container: '.items-line__title', level: -2,
+            text: ['комментарии', 'метаданные', 'настроения', 'режиссер', 'актеры', 'коллекция', 'рекомендации', 'похожие']
+        }
     ];
 
-    const BLOCKED_TRACKER_WORDS = [
-        'toloka',
-        'mazepa'
-    ];
+    const SIZE_REGEX = /(\d+(?:[.,]\d+)?)\s*(tb|тб|gb|гб)/i;
 
-    // partial: true — искать вхождение текста (иначе точное совпадение)
-    const RULES_CONFIG = [
-        { container: 'menu',                 elements: ['menu__split'],               level: 0  },
-        { container: 'menu',                 elements: ['menu__case', 'nosort'],      level: 0  },
-        { container: 'head',                 elements: ['head__body'],                level: 0  },
-        { container: 'head',                 elements: ['head__backward'],            level: 0  },
-        { container: 'head',                 elements: ['head__logo-icon'],           level: 0  },
-        { container: 'head',                 elements: ['head__menu-icon'],           level: 0  },
-        { container: 'head',                 elements: ['head__markers'],             level: 0  },
-        { container: 'head',                 elements: ['head__time'],                level: 0  },
-        { container: 'head__body',           elements: ['head__title'],               level: 1  },
-        { container: 'head__actions',        elements: ['black-friday__button'],      level: 0  },
-        { container: 'head__actions',        elements: ['open--broadcast'],           level: 0  },
-        { container: 'head__actions',        elements: ['open--friends'],             level: 0  },
-        { container: 'head__actions',        elements: ['open--profile'],             level: 0  },
-        { container: 'head__actions',        elements: ['full--screen'],              level: 0  },
-        { container: 'head__actions',        elements: ['notice--icon'],              level: 0  },
-        { container: 'full-start-new__buttons',  elements: ['button--book'],          level: 0  },
-        { container: 'full-start-new__buttons',  elements: ['button--subscribe'],     level: 0  },
-        { container: 'full-start-new__buttons',  elements: ['button--options'],       level: 0  },
-        // { container: 'torrent-item',         elements: ['torrent-item__size'],        level: 0  },
-        { container: 'torrent-item',         elements: ['torrent-item__grabs'],       level: 0  },
-        { container: 'torrent-list',         elements: ['watched-history'],           level: 0  },
-        { container: 'full-descr',           elements: ['full-descr__tags'],          level: 0  },
-        { container: 'items-line__title',    text: ['Сезон'], partial: true,          level: -2 },
-        { container: 'items-line__title',    text: ['Комментарии'],                   level: -2 },
-        { container: 'items-line__title',    text: ['Метаданные'],                    level: -2 },
-        { container: 'items-line__title',    text: ['Настроения'],                    level: -2 },
-        { container: 'items-line__title',    text: ['Режиссер'],                      level: -2 },
-        { container: 'items-line__title',    text: ['Актеры'],                        level: -2 },
-        { container: 'items-line__title',    text: ['Коллекция'],                     level: -2 },
-        { container: 'items-line__title',    text: ['Рекомендации'],                  level: -2 },
-        { container: 'items-line__title',    text: ['Похожие'],                       level: -2 },
-        { container: 'explorer-card',        elements: ['explorer-card__head'],       level: 0  },
-        { container: 'explorer__files',      elements: ['explorer__files-head'],      level: 0  },
-        { container: 'explorer__files-body', elements: ['empty'],                     level: -1 }
-    ];
-
-    const CONFIG = {
-        minSeeds: MIN_SEEDS,
-        maxSizeGb: MAX_SIZE_GB,
-        blockedTitleWords: BLOCKED_TITLE_WORDS,
-        blockedTrackerWords: BLOCKED_TRACKER_WORDS,
-        rebuildDelay: 30
-    };
-
-    const TORRENT_SELECTORS = {
-        item: '.torrent-item',
-        title: '.torrent-item__title, .torrent-item__name',
-        seeds: '.torrent-item__seeds',
-        tracker: '.torrent-item__tracker',
-        size: '.torrent-item__size'
-    };
-
-    // =====================================================================
-    // DOM-утилиты
-    // =====================================================================
-
-    function classSelector(classes) {
-        return [].concat(classes)
-            .map(function (name) { return '.' + CSS.escape(name); })
-            .join('');
+    function find(root, selector) {
+        const result = new Set(root.querySelectorAll(selector));
+        if (root.matches(selector)) result.add(root);
+        return Array.from(result);
     }
 
-    function normalizeText(value) {
-        return String(value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    function textOf(node, selector) {
+        const el = node.querySelector(selector);
+        return el ? el.textContent : '';
     }
 
-    // Сам root (если подходит) + все подходящие потомки
-    function queryWithSelf(root, selector) {
-        const result = Array.from(root.querySelectorAll(selector));
-        if (root.matches(selector)) result.unshift(root);
-        return result;
+    function hasWord(text, words) {
+        text = text.toLowerCase();
+        return words.some(function (w) { return text.indexOf(w) !== -1; });
     }
 
-    // Предок, сам root и потомки root, подходящие под селектор
-    function findContainers(root, selector) {
-        const result = new Set(queryWithSelf(root, selector));
-        const ancestor = root.closest(selector);
-        if (ancestor) result.add(ancestor);
-        return result;
-    }
-
-    function resolveTargets(element, level) {
-        if (level === 0) return [element];
+    function shift(element, level) {
+        if (!level) return [element];
 
         if (level < 0) {
-            let target = element;
-
-            for (let i = 0; i < -level; i++) {
-                target = target.parentElement;
-                if (!target) return [];
-            }
-
-            return [target];
+            for (let i = 0; i < -level && element; i++) element = element.parentElement;
+            return element ? [element] : [];
         }
 
         let nodes = [element];
-
         for (let i = 0; i < level; i++) {
-            nodes = nodes.reduce(function (acc, node) {
-                return acc.concat(Array.from(node.childNodes));
-            }, []);
+            nodes = nodes.reduce(function (acc, n) { return acc.concat(Array.from(n.childNodes)); }, []);
         }
-
         return nodes;
     }
 
-    function isRemovable(node) {
-        return Boolean(
-            node &&
-            node.isConnected &&
-            node !== document.body &&
-            node !== document.documentElement
-        );
-    }
+    function ruleElements(rule, container) {
+        if (!rule.text) return find(container, rule.selector);
 
-    // =====================================================================
-    // Правила интерфейса
-    // =====================================================================
-
-    function compileRule(rule) {
-        const compiled = {
-            containerSelector: classSelector(rule.container),
-            level: Math.trunc(Number(rule.level) || 0),
-            texts: null,
-            partial: Boolean(rule.partial),
-            elementSelector: null
-        };
-
-        if (rule.text !== undefined) {
-            // filter(Boolean) — пустая строка при поиске по вхождению совпала бы со всем
-            compiled.texts = [].concat(rule.text).map(normalizeText).filter(Boolean);
-        } else {
-            compiled.elementSelector = classSelector(rule.elements);
-        }
-
-        return compiled;
-    }
-
-    const RULES = RULES_CONFIG.map(compileRule);
-
-    function matchesText(rule, containerText) {
-        const text = normalizeText(containerText);
-
-        return rule.texts.some(function (t) {
+        const text = container.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+        const match = rule.text.some(function (t) {
             return rule.partial ? text.indexOf(t) !== -1 : text === t;
         });
+        return match ? [container] : [];
     }
 
-    function collectRuleTargets(root, targets) {
+    function collectUi(root, targets) {
         RULES.forEach(function (rule) {
-            findContainers(root, rule.containerSelector).forEach(function (container) {
-                if (!container.isConnected) return;
+            const containers = new Set(find(root, rule.container));
+            const parent = root.closest(rule.container);
+            if (parent) containers.add(parent);
 
-                let elements;
-
-                if (rule.texts) {
-                    elements = matchesText(rule, container.textContent) ? [container] : [];
-                } else {
-                    elements = queryWithSelf(container, rule.elementSelector);
-                }
-
-                elements.forEach(function (element) {
-                    resolveTargets(element, rule.level).forEach(function (target) {
-                        if (isRemovable(target)) targets.add(target);
-                    });
+            containers.forEach(function (container) {
+                ruleElements(rule, container).forEach(function (el) {
+                    shift(el, rule.level || 0).forEach(function (t) { targets.add(t); });
                 });
             });
         });
     }
 
-    // =====================================================================
-    // Удаление и навигация
-    // =====================================================================
+    function isTooBig(node) {
+        const match = textOf(node, '.torrent-item__size').match(SIZE_REGEX);
+        if (!match || !MAX_SIZE_GB) return false;
 
-    function destroyNode(target) {
-        if (target.nodeType === 1) {
-            const nodes = [target].concat(Array.from(target.querySelectorAll('*')));
+        const isTb = /^(tb|тб)$/i.test(match[2]);
+        return parseFloat(match[1].replace(',', '.')) * (isTb ? 1024 : 1) > MAX_SIZE_GB;
+    }
 
-            nodes.forEach(function (node) {
-                node.classList.remove('selector', 'focus', 'hover');
-            });
+    function isBadTorrent(node) {
+        const seeds = textOf(node, '.torrent-item__seeds').match(/\d+/);
 
-            try {
-                if (window.$) {
-                    const $target = $(target);
-                    $target.find('*').off();
-                    $target.off();
-                }
-            } catch (e) { }
-        }
-
-        target.remove();
+        return (seeds && parseInt(seeds[0], 10) < MIN_SEEDS) ||
+            isTooBig(node) ||
+            hasWord(textOf(node, '.torrent-item__title, .torrent-item__name'), BLOCKED_TITLE) ||
+            hasWord(textOf(node, '.torrent-item__tracker'), BLOCKED_TRACKER);
     }
 
     function destroyAll(targets) {
         let removed = false;
 
-        targets.forEach(function (target) {
-            if (!target.isConnected) return;
+        targets.forEach(function (node) {
+            if (!node.isConnected || node === document.body || node === document.documentElement) return;
 
-            destroyNode(target);
+            if (node.nodeType === 1) {
+                [node].concat(Array.from(node.querySelectorAll('*'))).forEach(function (n) {
+                    n.classList.remove('selector', 'focus', 'hover');
+                });
+                try {
+                    if (window.$) $(node).find('*').off().end().off();
+                } catch (e) { }
+            }
+
+            node.remove();
             removed = true;
         });
 
         return removed;
     }
 
-    let rebuildTimer = null;
+    let timer;
 
-    function scheduleRebuild() {
-        clearTimeout(rebuildTimer);
-
-        rebuildTimer = setTimeout(function () {
+    function rebuild() {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
             try {
-                const controller = window.Lampa && Lampa.Controller;
-                const enabled = controller && controller.enabled();
-                if (enabled && enabled.name) controller.toggle(enabled.name);
+                const enabled = Lampa.Controller.enabled();
+                if (enabled && enabled.name) Lampa.Controller.toggle(enabled.name);
             } catch (e) { }
-        }, CONFIG.rebuildDelay);
+        }, 30);
     }
-
-    // =====================================================================
-    // Фильтр торрентов
-    // =====================================================================
-
-    function getText(node, selector) {
-        const element = node.querySelector(selector);
-        return element ? (element.textContent || '') : '';
-    }
-
-    function hasBlockedTitleWord(node) {
-        if (!CONFIG.blockedTitleWords.length) return false;
-
-        const title = getText(node, TORRENT_SELECTORS.title).toLowerCase();
-
-        return CONFIG.blockedTitleWords.some(function (word) {
-            return title.indexOf(String(word).toLowerCase()) !== -1;
-        });
-    }
-
-    function hasBlockedTrackerWord(node) {
-        if (!CONFIG.blockedTrackerWords.length) return false;
-
-        const tracker = getText(node, TORRENT_SELECTORS.tracker).toLowerCase();
-
-        return CONFIG.blockedTrackerWords.some(function (word) {
-            return tracker.indexOf(String(word).toLowerCase()) !== -1;
-        });
-    }
-
-    function hasTooFewSeeds(node) {
-        const seedsElement = node.querySelector(TORRENT_SELECTORS.seeds);
-        if (!seedsElement) return false;
-
-        const match = (seedsElement.textContent || '').match(/\d+/);
-        return Boolean(match) && parseInt(match[0], 10) < CONFIG.minSeeds;
-    }
-
-    // Размер в ГБ из текста вида "12.5 GB", "15,3 Гб", "800 MB"; null — не распознан
-    const SIZE_REGEX = /(\d+(?:[.,]\d+)?)\s*(tb|тб|gb|гб|mb|мб|kb|кб)/i;
-
-    const SIZE_TO_GB = {
-        tb: 1024,
-        'тб': 1024,
-        gb: 1,
-        'гб': 1,
-        mb: 1 / 1024,
-        'мб': 1 / 1024,
-        kb: 1 / (1024 * 1024),
-        'кб': 1 / (1024 * 1024)
-    };
-
-    function parseSizeGb(text) {
-        const match = String(text || '').match(SIZE_REGEX);
-        if (!match) return null;
-
-        const value = parseFloat(match[1].replace(',', '.'));
-        const factor = SIZE_TO_GB[match[2].toLowerCase()];
-
-        if (isNaN(value) || !factor) return null;
-        return value * factor;
-    }
-
-    function isTooBig(node) {
-        if (!(CONFIG.maxSizeGb > 0)) return false;
-
-        const sizeElement = node.querySelector(TORRENT_SELECTORS.size);
-        if (!sizeElement) return false;
-
-        const sizeGb = parseSizeGb(sizeElement.textContent);
-        return sizeGb !== null && sizeGb > CONFIG.maxSizeGb;
-    }
-
-    function collectTorrentTargets(root, targets) {
-        queryWithSelf(root, TORRENT_SELECTORS.item).forEach(function (node) {
-            if (
-                hasTooFewSeeds(node) ||
-                isTooBig(node) ||
-                hasBlockedTitleWord(node) ||
-                hasBlockedTrackerWord(node)
-            ) {
-                targets.add(node);
-            }
-        });
-    }
-
-    // =====================================================================
-    // Обработка и запуск
-    // =====================================================================
 
     function process(root) {
         if (!root || root.nodeType !== 1) return;
 
-        const uiTargets = new Set();
-        collectRuleTargets(root, uiTargets);
-        const removedUi = destroyAll(uiTargets);
-
-        let removedTorrents = false;
+        const ui = new Set();
+        collectUi(root, ui);
+        let removed = destroyAll(ui);
 
         if (root.isConnected) {
-            const torrentTargets = new Set();
-            collectTorrentTargets(root, torrentTargets);
-            removedTorrents = destroyAll(torrentTargets);
+            const torrents = new Set(find(root, '.torrent-item').filter(isBadTorrent));
+            removed = destroyAll(torrents) || removed;
         }
 
-        if (removedUi || removedTorrents) scheduleRebuild();
-    }
-
-    function observe() {
-        const observer = new MutationObserver(function (mutations) {
-            mutations.forEach(function (mutation) {
-                mutation.addedNodes.forEach(function (node) {
-                    process(node.nodeType === 3 ? node.parentElement : node);
-                });
-            });
-        });
-
-        observer.observe(document.body, { childList: true, subtree: true });
+        if (removed) rebuild();
     }
 
     function start() {
         process(document.body);
-        observe();
-    }
 
-    function whenBodyReady(callback) {
-        if (document.body) callback();
-        else document.addEventListener('DOMContentLoaded', callback, { once: true });
-    }
-
-    function registerManifest() {
-        Lampa.Manifest = Lampa.Manifest || {};
-        Lampa.Manifest.plugins = Lampa.Manifest.plugins || {};
-        Lampa.Manifest.plugins.cleanup_ui_torrents = {
-            type: 'other',
-            name: 'UI cleanup + torrent filters',
-            version: '2.5.0',
-            description: 'Удаляет элементы интерфейса и торренты по сидам, размеру и словам в названии'
-        };
-    }
-
-    function init() {
-        if (window.Lampa) registerManifest();
-
-        if (window.appready || !window.Lampa) {
-            whenBodyReady(start);
-        } else {
-            Lampa.Listener.follow('app', function (event) {
-                if (event.type === 'ready') whenBodyReady(start);
+        new MutationObserver(function (mutations) {
+            mutations.forEach(function (m) {
+                m.addedNodes.forEach(function (n) {
+                    process(n.nodeType === 3 ? n.parentElement : n);
+                });
             });
-        }
+        }).observe(document.body, { childList: true, subtree: true });
     }
 
-    init();
+    function onBody(fn) {
+        if (document.body) fn();
+        else document.addEventListener('DOMContentLoaded', fn, { once: true });
+    }
+
+    if (!window.Lampa || window.appready) {
+        onBody(start);
+    } else {
+        Lampa.Listener.follow('app', function (e) {
+            if (e.type === 'ready') onBody(start);
+        });
+    }
 })();
