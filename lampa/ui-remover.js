@@ -141,6 +141,18 @@
         }, 150);
     }
 
+    function blockEmptyControllers() {
+        const dead = { full_descr: '.full-descr .selector', items_line: '.items-line .selector' };
+
+        Lampa.Controller.listener.follow('toggle', function (e) {
+            const sel = dead[e.name];
+            const card = document.querySelector('.full-start-new');
+            if (!sel || !card || card.parentElement.querySelector(sel)) return;
+
+            setTimeout(function () { Lampa.Controller.toggle('full_start'); }, 0);
+        });
+    }
+
     function process(root) {
         if (!root || root.nodeType !== 1) return;
 
@@ -157,6 +169,8 @@
     }
 
     function start() {
+        try { blockEmptyControllers(); } catch (e) { }
+
         process(document.body);
 
         new MutationObserver(function (mutations) {
