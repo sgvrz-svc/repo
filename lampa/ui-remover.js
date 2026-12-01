@@ -28,6 +28,9 @@
 
     const SIZE_REGEX = /(\d+(?:[.,]\d+)?)\s*(tb|тб|gb|гб)/i;
 
+    let cardLink = null;
+    let warned = false;
+
     function find(root, selector) {
         const result = new Set(root.querySelectorAll(selector));
         if (root.matches(selector)) result.add(root);
@@ -122,45 +125,73 @@
         return removed;
     }
 
+    function findHolder(root) {
+        const seen = new Set();
+        const queue = [[root, 0]];
+
+        while (queue.length) {
+            const entry = queue.shift();
+            const obj = entry[0];
+
+            if (!obj || typeof obj !== 'object' || obj.nodeType || obj.jquery || seen.has(obj)) continue;
+            seen.add(obj);
+
+            if (Array.isArray(obj.items) && obj.items.some(function (i) { return i && typeof i.render === 'function'; })) {
+                return obj;
+            }
+
+            if (entry[1] < 2) {
+                Object.keys(obj).forEach(function (key) {
+                    try { queue.push([obj[key], entry[1] + 1]); } catch (e) { }
+                });
+            }
+        }
+
+        return null;
+    }
+
+    function syncItems() {
+        if (!cardLink) return;
+
+        const holder = findHolder(cardLink);
+
+        if (!holder) {
+            if (!warned) console.warn('[cleanup] список блоков карточки не найден');
+            warned = true;
+            return;
+        }
+
+        const items = holder.items;
+        const current = items[holder.active];
+
+        const alive = items.filter(function (item) {
+            try {
+                return !item || typeof item.render !== 'function' || item.render(true).isConnected;
+            } catch (e) {
+                return true;
+            }
+        });
+
+        if (alive.length === items.length) return;
+
+        Array.prototype.splice.apply(items, [0, items.length].concat(alive));
+
+        const index = alive.indexOf(current);
+        holder.active = index >= 0 ? index : Math.max(0, Math.min(holder.active, alive.length - 1));
+    }
+
     let timer;
 
     function rebuild() {
         clearTimeout(timer);
         timer = setTimeout(function () {
             try {
+                syncItems();
+
                 const enabled = Lampa.Controller.enabled();
                 if (enabled && enabled.name) Lampa.Controller.toggle(enabled.name);
             } catch (e) { }
         }, 30);
-    }
-
-    function isCardOpen() {
-        const card = document.querySelector('.full-start-new');
-        return Boolean(card && card.offsetParent);
-    }
-
-    function guardItemsLine() {
-        const original = Lampa.Controller.toggle;
-
-        Lampa.Controller.toggle = function (name) {
-            if (name === 'items_line' && isCardOpen()) arguments[0] = 'full_descr';
-            return original.apply(this, arguments);
-        };
-    }
-
-    function blockDownOnCard() {
-        window.addEventListener('keydown', function (e) {
-            if (e.keyCode !== 40 && e.key !== 'ArrowDown') return;
-            if (!isCardOpen()) return;
-
-            const enabled = Lampa.Controller.enabled();
-            const name = enabled && enabled.name;
-
-            if (name === 'full_descr' || name === 'items_line') {
-                e.preventDefault();
-                e.stopImmediatePropagation();
-            }
-        }, true);
     }
 
     function process(root) {
@@ -180,8 +211,12 @@
 
     function start() {
         try {
-            guardItemsLine();
-            blockDownOnCard();
+            Lampa.Listener.follow('full', function (e) {
+                if (e.type === 'build' && e.link && e.link !== cardLink) {
+                    cardLink = e.link;
+                    warned = false;
+                }
+            });
         } catch (e) { }
 
         process(document.body);
