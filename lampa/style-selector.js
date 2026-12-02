@@ -16,8 +16,8 @@
         border: 0.4em solid ${accent} !important;
         border-radius: 1em;
     }
-    [class].focus::after,
-    [class].hover::after {
+    .focus::after,
+    .hover::after {
         top: -0.6em !important;
         left: -0.6em !important;
         right: -0.6em !important;
