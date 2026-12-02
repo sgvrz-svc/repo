@@ -1,71 +1,36 @@
 (function () {
     'use strict';
 
-    if (window.torrent_autoplay_plugin) return;
-    window.torrent_autoplay_plugin = true;
+    var DEBUG = true; // выключите, когда заработает
 
-    var DELAY = 600;          // мс: ждём, пока список файлов полностью отрисуется
-    var SELECTOR = '.torrent-file'; // карточка файла в списке торрента
-    var timer = null;
-
-    function playerBusy() {
-        try {
-            return Lampa.Player && Lampa.Player.opened && Lampa.Player.opened();
-        } catch (e) {
-            return false;
-        }
+    function press_enter() {
+        Lampa.Keypad.listener.send('keydown', { code: 13, enabled: true, event: {} });
     }
 
-    function check() {
-        timer = null;
+    function init() {
+        var done = false;
 
-        if (playerBusy()) return;
+        Lampa.Listener.follow('torrent_file', function (e) {
+            if (DEBUG) console.log('[torrent_autoplay]', e.type, e);
 
-        var items = $(SELECTOR);
+            if (e.type == 'list_close') {
+                done = false;
+                return;
+            }
 
-        // автозапуск только если файл ровно один
-        if (items.length !== 1) return;
+            if (e.type == 'list_open' || e.type == 'render') {
+                var count = e.items ? e.items.length : (e.files ? e.files.length : $('.torrent-file').length);
 
-        var item = items.eq(0);
-
-        // не запускать повторно один и тот же элемент (например, после выхода из плеера)
-        if (item.data('autoplayed')) return;
-        item.data('autoplayed', true);
-
-        try {
-            item.trigger('hover:enter');
-        } catch (e) {
-            item.click();
-        }
-    }
-
-    function schedule() {
-        if (timer) clearTimeout(timer);
-        timer = setTimeout(check, DELAY);
-    }
-
-    function start() {
-        var observer = new MutationObserver(function (mutations) {
-            for (var i = 0; i < mutations.length; i++) {
-                var added = mutations[i].addedNodes;
-                for (var j = 0; j < added.length; j++) {
-                    var node = added[j];
-                    if (node.nodeType !== 1) continue;
-                    if ($(node).is(SELECTOR) || $(node).find(SELECTOR).length) {
-                        schedule();
-                        return;
-                    }
+                if (count == 1 && !done) {
+                    done = true;
+                    setTimeout(press_enter, 300);
                 }
             }
         });
-
-        observer.observe(document.body, { childList: true, subtree: true });
     }
 
-    if (window.appready) start();
-    else {
-        Lampa.Listener.follow('app', function (e) {
-            if (e.type === 'ready') start();
-        });
-    }
+    if (window.appready) init();
+    else Lampa.Listener.follow('app', function (e) {
+        if (e.type == 'ready') init();
+    });
 })();
