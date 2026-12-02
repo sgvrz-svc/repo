@@ -11,16 +11,14 @@
         border: 0.4em solid #ffffff00 !important;
         border-radius: 1em;
     }
-    .torrent-serial.focus,
-    .torrent-serial.hover {
+    .torrent-serial.focus {
         background-color: rgba(0, 0, 0, 0.25);;
         border: 0.4em solid ${accent} !important;
         border-radius: 1em;
     }
-    .torrent-item.focus,
-    .torrent-item.hover,
-    .card.focus,
-    .card.hover {
+    .torrent-item.focus::after,
+    .card.focus .card__view::after,
+    .card.hover .card__view::after {
         top: -0.6em !important;
         left: -0.6em !important;
         right: -0.6em !important;
