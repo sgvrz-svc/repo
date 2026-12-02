@@ -1,36 +1,28 @@
 (function () {
-    'use strict';
+  function stop() {
+    setTimeout(function () {
+      Lampa.Keypad.listener.send('keydown', { code: 13, enabled: true, event: {} });
+    }, 0);
+  }
 
-    var DEBUG = true; // выключите, когда заработает
+  function init() {
+    var opened = false;
 
-    function press_enter() {
-        Lampa.Keypad.listener.send('keydown', { code: 13, enabled: true, event: {} });
-    }
+    Lampa.Listener.follow('torrent_file', function (e) {
+      if (e.type == 'list_close') {
+        opened = false;
+        return;
+      }
+      if (e.type == 'list_open') opened = true;
 
-    function init() {
-        var done = false;
-
-        Lampa.Listener.follow('torrent_file', function (e) {
-            if (DEBUG) console.log('[torrent_autoplay]', e.type, e);
-
-            if (e.type == 'list_close') {
-                done = false;
-                return;
-            }
-
-            if (e.type == 'list_open' || e.type == 'render') {
-                var count = e.items ? e.items.length : (e.files ? e.files.length : $('.torrent-file').length);
-
-                if (count == 1 && !done) {
-                    done = true;
-                    setTimeout(press_enter, 300);
-                }
-            }
-        });
-    }
-
-    if (window.appready) init();
-    else Lampa.Listener.follow('app', function (e) {
-        if (e.type == 'ready') init();
+      if (opened && (e.type == 'list_open' || e.type == 'render') && e.items && e.items.length == 1) {
+        stop();
+      }
     });
+  }
+
+  if (window.appready) init();
+  else Lampa.Listener.follow('app', function (e) {
+    if (e.type == 'ready') init();
+  });
 })();
