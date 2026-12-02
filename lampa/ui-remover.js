@@ -7,9 +7,9 @@
     const BLOCKED_TRACKER = ['toloka', 'mazepa'];
     const RULES = [
         // { container: '.head__body', selector: '.head__title', level: 1 },
-        { container: '.menu', selector: '.menu__split, .menu__case.nosort' },
-        { container: '.head', selector: '.head__body, .head__backward, .head__logo-icon, .head__menu-icon, .head__markers, .head__time' },
-        { container: '.head__actions', selector: '.black-friday__button, .open--broadcast, .open--friends, .open--profile, .full--screen, .notice--icon' },
+        // { container: '.menu', selector: '.menu__split, .menu__case.nosort' },
+        // { container: '.head', selector: '.head__body, .head__backward, .head__logo-icon, .head__menu-icon, .head__markers, .head__time' },
+        // { container: '.head__actions', selector: '.black-friday__button, .open--broadcast, .open--friends, .open--profile, .full--screen, .notice--icon' },
         { container: '.full-start-new__buttons', selector: '.button--book, .button--subscribe, .button--options' },
         { container: '.torrent-item', selector: '.torrent-item__grabs' },
         { container: '.torrent-list', selector: '.watched-history' },
