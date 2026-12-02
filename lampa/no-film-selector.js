@@ -2,6 +2,7 @@
   function stop() {
     setTimeout(function () {
       Lampa.Keypad.listener.send('keydown', { code: 13, enabled: true, event: {} });
+      Lampa.Keypad.listener.send('keyup', { code: 13, enabled: true, event: {} });
     }, 0);
   }
 
