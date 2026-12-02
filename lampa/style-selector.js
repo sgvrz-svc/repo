@@ -7,12 +7,12 @@
   const accent = '#00FF00';
   const css = `
     .torrent-serial {
-        background: #ffffff00;
+        background: rgba(0, 0, 0, 0.25);
         border: 0.4em solid #ffffff00 !important;
         border-radius: 1em;
     }
     .torrent-serial.focus {
-        background-color: #ffffff00;
+        background-color: rgba(0, 0, 0, 0);;
         border: 0.4em solid ${accent} !important;
         border-radius: 1em;
     }
