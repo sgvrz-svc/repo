@@ -17,9 +17,7 @@
         border-radius: 1em;
     }
     .torrent-item.focus::after,
-    .card-more__box .card__view::after, 
-    .card.focus .card__view::after,
-    .card.hover .card__view::after {
+    .card__view::after {
         top: -0.6em !important;
         left: -0.6em !important;
         right: -0.6em !important;
