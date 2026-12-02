@@ -57,11 +57,12 @@
         const size = text(node, '.torrent-item__size').match(SIZE_REGEX);
         const gb = size ? parseFloat(size[1].replace(',', '.')) * (/^(tb|тб)$/i.test(size[2]) ? 1024 : 1) : 0;
 
-        return 
+        return (
             (seeds && +seeds[0] < MIN_SEEDS) ||
             (MAX_SIZE_GB && gb > MAX_SIZE_GB) ||
-            hasWord(text(node, '.torrent-item__title, .torrent-item__name'), BLOCKED_TITLE) || 
-            hasWord(text(node, '.torrent-item__tracker'), BLOCKED_TRACKER);
+            hasWord(text(node, '.torrent-item__title, .torrent-item__name'), BLOCKED_TITLE) ||
+            hasWord(text(node, '.torrent-item__tracker'), BLOCKED_TRACKER)
+        );
     }
 
     function destroyAll(targets) {
