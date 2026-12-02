@@ -5,7 +5,7 @@ function play() {
   setTimeout(function () {
     var item = document.querySelector('.selector.focus') || document.querySelector('.focus');
     if (item) item.click();
-  }, 200);
+  }, 225);
 }
 
   function init() {
