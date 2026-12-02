@@ -10,19 +10,19 @@
         // { container: '.menu', selector: '.menu__split, .menu__case.nosort' },
         // { container: '.head', selector: '.head__body, .head__backward, .head__logo-icon, .head__menu-icon, .head__markers, .head__time' },
         // { container: '.head__actions', selector: '.black-friday__button, .open--broadcast, .open--friends, .open--profile, .full--screen, .notice--icon' },
-        { container: '.full-start-new__buttons', selector: '.button--book, .button--subscribe, .button--options' },
+        // { container: '.full-start-new__buttons', selector: '.button--book, .button--subscribe, .button--options' },
         { container: '.torrent-item', selector: '.torrent-item__grabs' },
         { container: '.torrent-list', selector: '.watched-history' },
-        { container: '.full-descr', selector: '.full-descr__tags' },
         { container: '.explorer-card', selector: '.explorer-card__head' },
         { container: '.explorer__files', selector: '.explorer__files-head' },
         { container: '.explorer__files-body', selector: '.empty', level: -1 },
-        { container: '.items-line__title', level: -2, partial: true, text: ['сезон'] },
-        {
-            container: '.items-line__title', level: -2,
-            text: ['комментарии', 'метаданные', 'настроения', 'коллекция', 'рекомендации', 'похожие']
-            // 'режиссер', 'актеры',
-        }
+        // { container: '.full-descr', selector: '.full-descr__tags' },
+        // { container: '.items-line__title', level: -2, partial: true, text: ['сезон'] },
+        // {
+        //     container: '.items-line__title', level: -2,
+        //     text: ['комментарии', 'метаданные', 'настроения', 'коллекция', 'рекомендации', 'похожие']
+        //     // 'режиссер', 'актеры',
+        // }
     ];
 
     const SIZE_REGEX = /(\d+(?:[.,]\d+)?)\s*(tb|тб|gb|гб)/i;
