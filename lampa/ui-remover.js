@@ -3,7 +3,7 @@
 
     const MIN_SEEDS = 3;
     const MAX_SIZE_GB = 15;
-    const BLOCKED_TITLE = ['tsrip', 'camrip', 'ts-rip', 'cam-rip', 'telesynch'];
+    const BLOCKED_TITLE = ['tsrip', 'camrip', 'telesynch', 'telecine', 'ts-rip', 'cam-rip', 'tele-synch', 'tele-cine'];
     const BLOCKED_TRACKER = ['toloka', 'mazepa'];
     const RULES = [
         // { container: '.head__body', selector: '.head__title', level: 1 },
