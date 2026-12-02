@@ -7,19 +7,14 @@
 ||*logly*^$important
 ||*metric*^$important
 ||*adjust*^$important
-||*report*^$important
 ||*bugsnag*^$important
 ||*analytic*^$important
-||*feedback*^$important
 ||*telemetry*^$important
 ||*swiftgram*^$important
 ||*statistic*^$important
-||*experiment*^$important
 ||*crashlytic*^$important
 ||*measurement*^$important
 ||*startup*mobile*^$important
-||*firebaselogging*^$important
-||*firebaseremoteconfig*^$important
 
 ||*siri*apple*^
 ||*health*apple*^
