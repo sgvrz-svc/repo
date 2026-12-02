@@ -12,7 +12,7 @@
         border-radius: 1em;
     }
     .torrent-serial.focus {
-        background-color: rgba(0, 0, 0, 0);;
+        background-color: rgba(0, 0, 0, 0.25);;
         border: 0.4em solid ${accent} !important;
         border-radius: 1em;
     }
