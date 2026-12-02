@@ -6,7 +6,7 @@
     const BLOCKED_TITLE = ['tsrip', 'camrip', 'telesynch', 'telecine', 'ts-rip', 'cam-rip', 'tele-synch', 'tele-cine'];
     const BLOCKED_TRACKER = ['toloka', 'mazepa'];
     const RULES = [
-        { container: '.menu',                   selector: '.menu__list',                up: 1 },
+        { container: '.menu',                   selector: '.menu__list',                      },
         { container: '.head',                   selector: '.head__backward',                  },
         { container: '.head',                   selector: '.head__logo-icon',                 },
         { container: '.head',                   selector: '.head__menu-icon',                 },
