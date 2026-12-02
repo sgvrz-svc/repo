@@ -1,10 +1,11 @@
 (function () {
 
 function play() {
+  setTimeout(function () {Lampa.Keypad.listener.send('keydown', { code: 0, enabled: false, event: {} });}, 0);
   setTimeout(function () {
     var item = document.querySelector('.selector.focus') || document.querySelector('.focus');
     if (item) item.click();
-  }, 5);
+  }, 200);
 }
 
   function init() {
