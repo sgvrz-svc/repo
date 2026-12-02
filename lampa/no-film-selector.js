@@ -1,10 +1,11 @@
 (function () {
-  function play() {
-    // 2. Даём списку поставить фокус на файл, затем эмулируем нажатие OK (Enter = код 13)
-    setTimeout(function () {
-      Lampa.Keypad.listener.send('keydown', { code: 13, enabled: true, event: {} });
-    }, 300);
-  }
+
+function play() {
+  setTimeout(function () {
+    var item = document.querySelector('.selector.focus') || document.querySelector('.focus');
+    if (item) item.click();
+  }, 300);
+}
 
   function init() {
     var opened = false;
