@@ -46,8 +46,6 @@ ya.*,yandex.*###gptTutorEntry
 ###ageVerificationOverlay
 ###age-verification-wrapper
 ###age-verification-container
-##ndw-warranty-info
-##.ndw-drag-panel__footer
 
 duckduckgo.com##.set-browser-promo
 duckduckgo.com##.set-browser-promo-mobile
