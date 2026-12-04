@@ -1,5 +1,5 @@
 ! Title: SGVRZ Filter
-! Version: 26.9
+! Version: 26.10
 
 #footer
 .copyright
@@ -146,12 +146,12 @@ ozon.ru##[class*="search_i"]
 ozon.ru##[data-widget*="promo" i]
 ozon.ru##[data-widget*="footer" i]
 ozon.ru##[data-widget*="feedback" i]
+ozon.ru##[data-widget*="separator" i] svg
 ozon.ru##[data-widget*="annotation" i]
 ozon.ru##[data-widget="advBanner"]
 ozon.ru##[data-widget="trustFactors"]
 ozon.ru##[data-widget="horizontalMenu"]
 ozon.ru##[data-widget="rateBoughtItems"]
-ozon.ru##[data-widget="islandSeparator"] svg
 ozon.ru##[data-widget="tileScrollDesktop"]
 ozon.ru##[data-widget="bubbleRateBoughtItem"]
 
