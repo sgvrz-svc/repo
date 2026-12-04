@@ -6,17 +6,19 @@
     const BLOCKED_TITLE = ['tsrip', 'camrip', 'telesynch', 'telecine', 'ts-rip', 'cam-rip', 'tele-synch', 'tele-cine'];
     const BLOCKED_TRACKER = ['toloka', 'mazepa'];
     const RULES = [
-        { container: '.head',                   selector: '.head__backward',                  },
-        { container: '.head',                   selector: '.head__logo-icon',                 },
-        { container: '.head',                   selector: '.head__menu-icon',                 },
-        { container: '.head',                   selector: '.head__markers',                   },
-        { container: '.head',                   selector: '.head__time' ,                     },
-        { container: '.head',                   selector: '.head__actions' ,                  },
-        { container: '.torrent-item',           selector: '.torrent-item__grabs',             },
-        { container: '.torrent-list',           selector: '.watched-history',                 },
-        { container: '.explorer-card',          selector: '.explorer-card__head',             },
-        { container: '.explorer__files',        selector: '.explorer__files-head',            },
-        { container: '.explorer__files-body',   selector: '.empty',                     up: 1 }, 
+        { container: '.head',                   selector: '.head__backward',                    },
+        { container: '.head',                   selector: '.head__logo-icon',                   },
+        { container: '.head',                   selector: '.head__menu-icon',                   },
+        { container: '.head',                   selector: '.head__markers',                     },
+        { container: '.head',                   selector: '.head__time' ,                       },
+        { container: '.head',                   selector: '.head__actions' ,                    },
+        { container: '.menu',                   selector: '.menu__item[data-action="about"]'    },
+        { container: '.menu',                   selector: '.menu__item[data-action="console"]'  },
+        { container: '.torrent-item',           selector: '.torrent-item__grabs',               },
+        { container: '.torrent-list',           selector: '.watched-history',                   },
+        { container: '.explorer-card',          selector: '.explorer-card__head',               },
+        { container: '.explorer__files',        selector: '.explorer__files-head',              },
+        { container: '.explorer__files-body',   selector: '.empty',                       up: 1 }, 
     ];
     const SIZE_REGEX = /(\d+(?:[.,]\d+)?)\s*(tb|тб|gb|гб)/i;
 
