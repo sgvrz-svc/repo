@@ -1,5 +1,5 @@
 ! Title: SGVRZ Filter
-! Version: 26.8
+! Version: 26.9
 
 #footer
 .copyright
@@ -142,23 +142,19 @@ auto.ru##div[class*="MatchApplicationBanner"]
 auto.ru##section
 auto.ru##[href="#card-vin-report"]
 
-! ozon.ru##[class*="search_i"]
-! ozon.ru##[data-widget="bubbleRateBoughtItem"]
-! ozon.ru##[data-widget="tileScrollDesktop"]
-! ozon.ru##[data-widget="rateBoughtItems"]
-! ozon.ru##[data-widget="horizontalMenu"]
-! ozon.ru##[data-widget="trustFactors"]
-! ozon.ru##[data-widget*="promo" i]
-! ozon.ru##[data-widget*="footer" i]
-! ozon.ru##[data-widget*="annotation" i]
-! ozon.ru##[data-widget*="feedback" i]
-! ozon.ru##.vue-portal-target:has(span:contains(Поблагодарите продавца))
-! ozon.ru##[data-widget="paginator"]:has(span:contains(/добавь/i))
-! ozon.ru##[data-widget="paginator"]:has(span:contains(/эти товары/i))
-! ozon.ru##[data-widget="paginator"]:has(span:contains(/вы смотрели/i))
-! ozon.ru##[data-widget="paginator"]:has(span:contains(/подобра/i))
-! ozon.ru##[data-widget="paginator"]:has(span:contains(/распродаж/i))
-! ozon.ru##[data-widget="paginator"]:has(span:contains(/рекоменд/i))
+ozon.ru##[class*="search_i"]
+ozon.ru##[data-widget*="promo" i]
+ozon.ru##[data-widget*="footer" i]
+ozon.ru##[data-widget*="feedback" i]
+ozon.ru##[data-widget*="annotation" i]
+ozon.ru##[data-widget="advBanner"]
+ozon.ru##[data-widget="trustFactors"]
+ozon.ru##[data-widget="horizontalMenu"]
+ozon.ru##[data-widget="rateBoughtItems"]
+ozon.ru##[data-widget="islandSeparator"] svg
+ozon.ru##[data-widget="tileScrollDesktop"]
+ozon.ru##[data-widget="bubbleRateBoughtItem"]
+
 
 ! # cdek.ru##[href^="market://details?id="][class="ml-auto"]:upward(1)
 ! # cdek.ru##.smart-app-banner
