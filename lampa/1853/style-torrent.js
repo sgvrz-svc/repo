@@ -15,7 +15,7 @@
     bitrate: { warn_from: 5, orange_from: 10, danger_from: 15 },
     size: { mid_from_gb: 5, high_from_gb: 7, top_from_gb: 10 },
     peers: { high_from: 10 },
-    extensions: { good: ['.mkv', '.avi'] }
+    extensions: { good: ['.mkv'] }
   };
 
   function paint(el, hex, bg) {
@@ -80,13 +80,8 @@
   }
 
   function runSerial(root) {
-    (root || document).querySelectorAll('.torrent-serial__exe, .torrent-serial__size').forEach(function (el) {
-      if (/__exe/.test(el.className)) {
-        paint(el, isGoodExt(el.textContent) ? APPLE.green : APPLE.red, 0.14);
-      } else {
-        var v = gb(el);
-        if (v !== null) paint(el, sizeColor(v), 0.14);
-      }
+    (root || document).querySelectorAll('.torrent-serial__exe').forEach(function (el) {
+      paint(el, isGoodExt(el.textContent) ? APPLE.green : APPLE.red, 0.14);
     });
   }
 
