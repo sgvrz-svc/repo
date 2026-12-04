@@ -1,5 +1,5 @@
 ! Title: SGVRZ Filter
-! Version: 26.4
+! Version: 26.5
 
 #footer
 .copyright
@@ -148,15 +148,15 @@ ozon.ru##[class*="search_i"]
 ozon.ru##[data-widget="bubbleRateBoughtItem"]
 ozon.ru##[data-widget="tileScrollDesktop"]
 ozon.ru##[data-widget="rateBoughtItems"]
-ozon.ru##[data-widget="horizontalMenu"]
+! ozon.ru##[data-widget="horizontalMenu"]
 ozon.ru##[data-widget="trustFactors"]
 ozon.ru##[data-widget*="promo" i]
 ozon.ru##[data-widget*="footer" i]
 ozon.ru##[data-widget*="annotation" i]
 ozon.ru##[data-widget*="feedback" i]
 ozon.ru##.vue-portal-target:has(span:contains(Поблагодарите продавца))
-ozon.ru##[data-widget="paginator"]:has(span:contains(/добавь/i))
-ozon.ru##[data-widget="paginator"]:has(span:contains(/эти товары/i))
+! ozon.ru##[data-widget="paginator"]:has(span:contains(/добавь/i))
+! ozon.ru##[data-widget="paginator"]:has(span:contains(/эти товары/i))
 ozon.ru##[data-widget="paginator"]:has(span:contains(/вы смотрели/i))
 ozon.ru##[data-widget="paginator"]:has(span:contains(/подобра/i))
 ozon.ru##[data-widget="paginator"]:has(span:contains(/распродаж/i))
