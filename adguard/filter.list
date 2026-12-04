@@ -27,7 +27,6 @@ ya.*,yandex.*###gptTutorEntry
 ##[data-fast-name*="adv"]
 ##[data-fast-name*="adv_block"]
 
-
 ##.smartbanner
 ##.smart-banner
 ##.smart-app-banner
