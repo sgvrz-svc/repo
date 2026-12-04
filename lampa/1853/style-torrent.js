@@ -14,7 +14,8 @@
     seeds: { danger_below: 5, good_from: 10, top_from: 15 },
     bitrate: { warn_from: 5, orange_from: 10, danger_from: 15 },
     size: { mid_from_gb: 5, high_from_gb: 7, top_from_gb: 10 },
-    peers: { high_from: 10 }
+    peers: { high_from: 10 },
+    extensions: { good: ['.mkv', '.avi'] }
   };
 
   function paint(el, hex, bg) {
@@ -36,7 +37,19 @@
     return /t|т/.test(u) ? n * 1024 : /g|г/.test(u) ? n : n / 1024;
   }
 
-  function run(root) {
+  function sizeColor(v) {
+    return v > TH.size.top_from_gb ? APPLE.red : v >= TH.size.high_from_gb ? APPLE.orange :
+      v >= TH.size.mid_from_gb ? APPLE.yellow : APPLE.green;
+  }
+
+  function isGoodExt(text) {
+    var ext = (text || '').trim().toLowerCase();
+    return TH.extensions.good.some(function (g) {
+      return ext === g.toLowerCase();
+    });
+  }
+
+  function runItems(root) {
     (root || document).querySelectorAll('.torrent-item__seeds, .torrent-item__grabs, .torrent-item__bitrate, .torrent-item__size').forEach(function (box) {
       var cls = box.className, el = box, v;
 
@@ -61,18 +74,50 @@
         paint(el, v > TH.bitrate.danger_from ? APPLE.red : v >= TH.bitrate.orange_from ? APPLE.orange :
           v >= TH.bitrate.warn_from ? APPLE.yellow : APPLE.green, 0.14);
       } else {
-        paint(el, v > TH.size.top_from_gb ? APPLE.red : v >= TH.size.high_from_gb ? APPLE.orange :
-          v >= TH.size.mid_from_gb ? APPLE.yellow : APPLE.green, 0.14);
+        paint(el, sizeColor(v), 0.14);
       }
     });
+  }
+
+  function runSerial(root) {
+    (root || document).querySelectorAll('.torrent-serial__exe, .torrent-serial__size').forEach(function (el) {
+      if (/__exe/.test(el.className)) {
+        paint(el, isGoodExt(el.textContent) ? APPLE.green : APPLE.red, 0.14);
+      } else {
+        var v = gb(el);
+        if (v !== null) paint(el, sizeColor(v), 0.14);
+      }
+    });
+  }
+
+  function runAll(root) {
+    runItems(root);
+    runSerial(root);
   }
 
   function start() {
     Lampa.Listener.follow('torrent', function (e) {
       if (e.type !== 'render') return;
       var n = e.item || e.element;
-      run(n && (n[0] || n));
+      runAll(n && (n[0] || n));
     });
+
+    var timer;
+    new MutationObserver(function (mutations) {
+      var found = mutations.some(function (m) {
+        return Array.prototype.some.call(m.addedNodes, function (n) {
+          return n.nodeType === 1 && (
+            (n.classList && n.classList.contains('torrent-serial')) ||
+            (n.querySelector && n.querySelector('.torrent-serial'))
+          );
+        });
+      });
+      if (!found) return;
+      clearTimeout(timer);
+      timer = setTimeout(function () { runSerial(document); }, 50);
+    }).observe(document.body, { childList: true, subtree: true });
+
+    runAll(document);
   }
 
   if (window.appready) start();
