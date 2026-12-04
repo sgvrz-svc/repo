@@ -1,5 +1,5 @@
 ! Title: SGVRZ Filter
-! Version: 26.15
+! Version: 26.16
 
 #footer
 .copyright
@@ -157,6 +157,7 @@ ozon.ru##[data-testid*="promo" i]
 ozon.ru##[data-testid*="travel" i]
 ozon.ru##[data-testid*="banner" i]
 ozon.ru##[data-testid*="marketing" i]
+ozon.ru##[data-testid="notice-modal"]
 
 ! # cdek.ru##[href^="market://details?id="][class="ml-auto"]:upward(1)
 ! # cdek.ru##.smart-app-banner
