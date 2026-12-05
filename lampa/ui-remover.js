@@ -19,6 +19,7 @@
         { container: '.head__actions',          selector: '.notice--icon',                                       },
         { container: '.menu',                   selector: '.menu__item[data-action="about"]'                     },
         { container: '.menu',                   selector: '.menu__item[data-action="console"]'                   },
+        { container: '.full-start-new__buttons', selector: '.button--options"]'                                  },
         { container: '.torrent-item',           selector: '.torrent-item__grabs',                                },
         { container: '.torrent-list',           selector: '.watched-history',                                    },
         { container: '.explorer__files',        selector: '.explorer__files-head',                               },
