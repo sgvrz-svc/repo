@@ -15,7 +15,7 @@
         { container: '.menu',                   selector: '.menu__split'                        },
         { container: '.menu',                   selector: '.menu__item[data-action="about"]'    },
         { container: '.menu',                   selector: '.menu__item[data-action="console"]'  },
-        // { container: '.menu',                   selector: '.menu__item[data-action="settings"]' },
+        { container: '.menu',                   selector: '.menu__item[data-action="settings"]' },
         { container: '.menu',                   selector: '.menu__split'                        },
         { container: '.menu',                   selector: '.menu__item[data-action="edit"]'     },
         { container: '.torrent-item',           selector: '.torrent-item__grabs',               },
