@@ -11,26 +11,21 @@
         { container: '.head',                   selector: '.head__menu-icon',                   },
         { container: '.head',                   selector: '.head__markers',                     },
         { container: '.head',                   selector: '.head__time' ,                       },
-        
-        // { container: '.head',                   selector: '.head__actions' ,                    },
-        { container: '.head__actions',          selector: '.black-friday__button',            },
-        { container: '.head__actions',          selector: '.open--broadcast',                 },
-        { container: '.head__actions',          selector: '.open--friends',                   },
-        { container: '.head__actions',          selector: '.open--profile',                   },
-        { container: '.head__actions',          selector: '.full--screen',                    },
-        { container: '.head__actions',          selector: '.notice--icon',                    },
-        
-        // { container: '.menu',                   selector: '.menu__split'                        },
+        { container: '.head__actions',          selector: '.black-friday__button',              },
+        { container: '.head__actions',          selector: '.open--broadcast',                   },
+        { container: '.head__actions',          selector: '.open--friends',                     },
+        { container: '.head__actions',          selector: '.open--profile',                     },
+        { container: '.head__actions',          selector: '.full--screen',                      },
+        { container: '.head__actions',          selector: '.notice--icon',                      },
         { container: '.menu',                   selector: '.menu__item[data-action="about"]'    },
         { container: '.menu',                   selector: '.menu__item[data-action="console"]'  },
-        // { container: '.menu',                   selector: '.menu__item[data-action="settings"]' },
-        // { container: '.menu',                   selector: '.menu__split'                        },
-        // { container: '.menu',                   selector: '.menu__item[data-action="edit"]'     },
         { container: '.torrent-item',           selector: '.torrent-item__grabs',               },
         { container: '.torrent-list',           selector: '.watched-history',                   },
-        // { container: '.explorer-card',          selector: '.explorer-card__head',               },
         { container: '.explorer__files',        selector: '.explorer__files-head',              },
         { container: '.explorer__files-body',   selector: '.empty',                       up: 1 }, 
+        { container: '.search__body',           selector: '.head-backward__button',             }, 
+        { container: '.search__body',           selector: '.simple-keyboard-mic',               }, 
+        { container: '.search__body',           selector: '.search-source__tab',    text: 'AI-ассистент' , up: 1 },
     ];
     const SIZE_REGEX = /(\d+(?:[.,]\d+)?)\s*(tb|тб|gb|гб)/i;
 
@@ -48,12 +43,15 @@
 
     function collectUi(root) {
         const targets = new Set();
-        RULES.forEach(({ container, selector, up = 0 }) => {
+        RULES.forEach(({ container, selector, up = 0, text: targetText }) => {
             const containers = new Set(find(root, container));
             const parent = root.closest(container);
             if (parent) containers.add(parent);
 
             containers.forEach((c) => find(c, selector).forEach((el) => {
+                if (targetText && !el.textContent.includes(targetText)) {
+                    return;
+                }
                 for (let i = 0; i < up && el; i++) el = el.parentElement;
                 if (el) targets.add(el);
             }));
