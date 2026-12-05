@@ -22,7 +22,6 @@
         { container: '.full-start-new__buttons', selector: '.button--options'                                     },
         { container: '.torrent-item',            selector: '.torrent-item__grabs',                                },
         { container: '.torrent-list',            selector: '.watched-history',                                    },
-        { container: '.explorer__files',         selector: '.explorer__files-head',                               },
         { container: '.explorer__files-body',    selector: '.empty',                                        up: 1 }, 
         { container: '.search__body',            selector: '.head-backward__button',                              }, 
         { container: '.search__body',            selector: '.simple-keyboard-mic',                                }, 
