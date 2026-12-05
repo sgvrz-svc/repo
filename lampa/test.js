@@ -1,3 +1,4 @@
+
 (function () {
     'use strict';
 
@@ -6,15 +7,14 @@
 
         var root = e.object.activity.render();
         var play = root.find('.button--play').first();
-        
-        play.off('hover:enter').on('hover:enter', function (event) {
-            if (event) event.preventDefault();
+        var torrent = root.find('.view--torrent').first();
 
-            var torrent = root.find('.view--torrent').first();
+        if (!play.length || !torrent.length) return;
 
-            if (torrent.length) {
-                torrent.trigger('hover:enter', [{}]);
-            }
-        });
+        torrent.detach()
+            .removeClass('hide')
+            .addClass('selector');
+
+        play.replaceWith(torrent);
     });
 })();
