@@ -4,7 +4,7 @@
   const id = 'lampa-focus-selector';
   if (document.getElementById(id)) return;
 
-  const accent = 'rgba(255, 255, 255, 0.75)';
+  const accent = 'rgb(255, 255, 255)';
   const css = `
     .torrent-serial {
         background: rgba(0, 0, 0, 0.25);
