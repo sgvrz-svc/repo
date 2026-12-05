@@ -1,8 +1,8 @@
 (function () {
     'use strict';
 
-    const MIN_SEEDS = 3;
-    const MAX_SIZE_GB = 15;
+    const MIN_SEEDS = 0;
+    const MAX_SIZE_GB = 1024;
     const BLOCKED_TITLE = ['tsrip', 'camrip', 'telesynch', 'telecine', 'ts-rip', 'cam-rip', 'tele-synch', 'tele-cine'];
     const BLOCKED_TRACKER = ['toloka', 'mazepa'];
     const RULES = [
