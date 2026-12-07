@@ -5,30 +5,15 @@
     window.surs_rus_rows_ready = true;
 
     var CONFIG = {
-        cacheLife: 1000 * 60 * 30,                      // кеш запросов 30 минут
-        minVotes: 30,                                   // минимальное число голосов
-        minRating: 4.0,                                 // минимальный рейтинг
-        indexes: [4, 6, 8, 10, 12, 14, 16, 18, 20, 22], // индексы рядов: (3, 5, 7, 9, 11)
-        genresIndex: 1,                                 // позиция ряда жанров
-        debug: true,                                    // логи в консоль
-        screenLog: true                                 // дублировать ключевые логи всплывашками на экране
+        cacheLife: 1000 * 60 * 30,
+        minVotes: 30,
+        minRating: 4.0,
+        indexes: [4, 6, 8, 10, 12, 14, 16, 18, 20, 22],
+        genresIndex: 1,
+        rusShare: 0.5,
+        rowSize: 20,
+        mixSource: 'rus_genre_mix'
     };
-
-    var logCounter = 0;
-
-    function log() {
-        if (!CONFIG.debug) return;
-        var args = Array.prototype.slice.call(arguments);
-        var text = args.map(function (a) {
-            if (typeof a === 'string') return a;
-            try { return JSON.stringify(a); } catch (e) { return String(a); }
-        }).join(' ');
-        logCounter++;
-        if (window.console) console.log('[rus #' + logCounter + ']', text);
-        if (CONFIG.screenLog && window.Lampa && Lampa.Noty && Lampa.Noty.show) {
-            try { Lampa.Noty.show('[rus #' + logCounter + '] ' + text); } catch (e) {}
-        }
-    }
 
     var ROWS = [
         { name: 'rus_mix_new',     title: 'Российские фильмы: новинки', sort: 'primary_release_date.desc' },
@@ -58,79 +43,13 @@
         { id: 99,    title: 'Документальные', grad: 'linear-gradient(135deg,#136a8a,#267871)' }
     ];
 
-    var RANDOM_SORTS = ['popularity.desc', 'vote_average.desc', 'vote_count.desc', 'revenue.desc', 'primary_release_date.desc'];
-
-    var RUS_SHARE = 0.5;
-    var MIX_SOURCE = 'rus_genre_mix';
-
-    function rand(min, max) {
-        return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-
-    function shuffle(arr) {
-        for (var i = arr.length - 1; i > 0; i--) {
-            var j = Math.floor(Math.random() * (i + 1));
-            var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
-        }
-        return arr;
-    }
-
-    function genreUrl(genreId, origin) {
-        return 'discover/movie?with_genres=' + genreId +
-            (origin ? '&with_origin_country=RU&with_original_language=ru' : '') +
-            '&sort_by=' + RANDOM_SORTS[rand(0, RANDOM_SORTS.length - 1)] +
-            '&vote_count.gte=' + CONFIG.minVotes +
-            '&include_adult=false';
-    }
-
-    function mixGenre(genreId, page, done) {
-        var owner = Lampa.Api.sources.tmdb;
-        var ru = [], other = [], left = 2;
-
-        function finish() {
-            if (--left > 0) return;
-            var out = [], i = 0, r = 0, seen = {};
-            shuffle(ru); shuffle(other);
-            while (i < other.length || r < ru.length) {
-                var pick = (r < ru.length && (i >= other.length || Math.random() < RUS_SHARE))
-                    ? ru[r++] : other[i++];
-                if (pick && !seen[pick.id]) { seen[pick.id] = true; out.push(pick); }
-            }
-            done({ results: out, page: page, total_pages: 50, total_results: out.length });
-        }
-
-        function load(url, fn) {
-            owner.get(url + '&page=' + page, {}, function (json) {
-                if (json && Array.isArray(json.results)) fn(json.results);
-                finish();
-            }, finish, { life: CONFIG.cacheLife });
-        }
-
-        load(genreUrl(genreId, true), function (items) { ru = items; });
-        load(genreUrl(genreId, false), function (items) {
-            other = items.filter(function (m) { return m.original_language !== 'ru'; });
-        });
-    }
-
-    function registerMixSource() {
-        var src = Object.assign({}, Lampa.Api.sources.tmdb);
-        src.list = function (params, oncomplete, onerror) {
-            mixGenre(params.genre || params.url, params.page || 1, oncomplete);
-        };
-        Lampa.Api.sources[MIX_SOURCE] = src;
-    }
-
-    function openRandomGenre(genre) {
-        Lampa.Activity.push({
-            url: String(genre.id),
-            genre: genre.id,
-            title: genre.title,
-            component: 'category_full',
-            source: MIX_SOURCE,
-            card_type: true,
-            page: rand(1, 5)
-        });
-    }
+    var RANDOM_SORTS = [
+        'popularity.desc',
+        'vote_average.desc',
+        'vote_count.desc',
+        'revenue.desc',
+        'primary_release_date.desc'
+    ];
 
     var GENRE_CSS = [
         '.rus-genre-tile{width:12.75em!important}',
@@ -140,6 +59,137 @@
         '.rus-genre-tile__text{color:#fff;font-size:1.6em;font-weight:700;text-align:center;padding:0 .5em;text-shadow:0 2px 6px rgba(0,0,0,.35);line-height:1.15}'
     ].join('');
 
+    function tmdb() {
+        return Lampa.Api.sources.tmdb;
+    }
+
+    function rand(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(arr) {
+        for (var i = arr.length - 1; i > 0; i--) {
+            var j = rand(0, i);
+            var t = arr[i];
+            arr[i] = arr[j];
+            arr[j] = t;
+        }
+        return arr;
+    }
+
+    function emptyRow(title) {
+        return { title: title, results: [] };
+    }
+
+    function discoverUrl(type, sort, minVotes, extra) {
+        return 'discover/' + type + '?sort_by=' + sort +
+            '&vote_count.gte=' + minVotes +
+            '&include_adult=false' + (extra || '');
+    }
+
+    function rowUrl(row) {
+        var url = discoverUrl(
+            row.type === 'tv' ? 'tv' : 'movie',
+            row.sort,
+            row.minVotes || CONFIG.minVotes,
+            '&with_origin_country=RU&with_original_language=ru&vote_average.gte=' + CONFIG.minRating
+        );
+        return row.randomPage ? url + '&page=' + rand(1, 5) : url;
+    }
+
+    function genreUrl(genreId, russian) {
+        return discoverUrl(
+            'movie',
+            RANDOM_SORTS[rand(0, RANDOM_SORTS.length - 1)],
+            CONFIG.minVotes,
+            '&with_genres=' + genreId + (russian ? '&with_origin_country=RU&with_original_language=ru' : '')
+        );
+    }
+
+    function rowLoader(row) {
+        var fn = function (call) {
+            tmdb().get(rowUrl(row), {}, function (json) {
+                if (!json || !Array.isArray(json.results)) return call(emptyRow(row.title));
+                json.title = row.title;
+                json.results = shuffle(json.results.slice()).slice(0, CONFIG.rowSize);
+                call(json);
+            }, function () {
+                call(emptyRow(row.title));
+            }, { life: CONFIG.cacheLife });
+        };
+        fn.__surs_spread = row.name;
+        return fn;
+    }
+
+    function mergeMixed(ru, other) {
+        var out = [];
+        var seen = {};
+        var i = 0;
+        var r = 0;
+
+        shuffle(ru);
+        shuffle(other);
+
+        while (i < other.length || r < ru.length) {
+            var takeRu = r < ru.length && (i >= other.length || Math.random() < CONFIG.rusShare);
+            var item = takeRu ? ru[r++] : other[i++];
+            if (item && !seen[item.id]) {
+                seen[item.id] = true;
+                out.push(item);
+            }
+        }
+
+        return out;
+    }
+
+    function mixGenre(genreId, page, done) {
+        var ru = [];
+        var other = [];
+        var left = 2;
+
+        function finish() {
+            if (--left > 0) return;
+            var results = mergeMixed(ru, other);
+            done({ results: results, page: page, total_pages: 50, total_results: results.length });
+        }
+
+        function load(russian, onItems) {
+            tmdb().get(genreUrl(genreId, russian) + '&page=' + page, {}, function (json) {
+                if (json && Array.isArray(json.results)) onItems(json.results);
+                finish();
+            }, finish, { life: CONFIG.cacheLife });
+        }
+
+        load(true, function (items) {
+            ru = items;
+        });
+        load(false, function (items) {
+            other = items.filter(function (m) {
+                return m.original_language !== 'ru';
+            });
+        });
+    }
+
+    function registerMixSource() {
+        var source = Object.assign({}, tmdb());
+        source.list = function (params, oncomplete) {
+            mixGenre(params.genre || params.url, params.page || 1, oncomplete);
+        };
+        Lampa.Api.sources[CONFIG.mixSource] = source;
+    }
+
+    function openGenre(genre) {
+        Lampa.Activity.push({
+            url: String(genre.id),
+            genre: genre.id,
+            title: genre.title,
+            component: 'category_full',
+            source: CONFIG.mixSource,
+            card_type: true,
+            page: rand(1, 5)
+        });
+    }
+
     function addGenreStyles() {
         if (document.getElementById('rus-genre-css')) return;
         var style = document.createElement('style');
@@ -147,8 +197,6 @@
         style.textContent = GENRE_CSS;
         document.head.appendChild(style);
     }
-
-    var tilesCreated = 0;
 
     function genreTile(genre) {
         return {
@@ -160,128 +208,61 @@
                 module: Lampa.Maker.module('Card').only('Card', 'Callback'),
                 emit: {
                     onCreate: function () {
-                        try {
-                            addGenreStyles();
-                            tilesCreated++;
+                        addGenreStyles();
+                        this.html.addClass('rus-genre-tile');
 
-                            this.html.addClass('rus-genre-tile');
-                            var view = this.html.find('.card__view');
-                            view.style.background = genre.grad;
-                            var text = document.createElement('div');
-                            text.className = 'rus-genre-tile__text';
-                            text.textContent = genre.title;
-                            view.appendChild(text);
-                        } catch (e) {
-                            log('tile onCreate ERROR', String(e && e.message || e));
-                        }
+                        var view = this.html.find('.card__view');
+                        var text = document.createElement('div');
+
+                        view.style.background = genre.grad;
+                        text.className = 'rus-genre-tile__text';
+                        text.textContent = genre.title;
+                        view.appendChild(text);
                     },
-                    onlyEnter: function () { openRandomGenre(genre); }
+                    onlyEnter: function () {
+                        openGenre(genre);
+                    }
                 }
             }
         };
     }
 
-    // Проверка: попали ли плитки в DOM после построения ряда
-    function checkDom(stage) {
-        setTimeout(function () {
-            var n = document.querySelectorAll('.rus-genre-tile').length;
-            log(stage + ': плиток в DOM =', n, ', создано onCreate =', tilesCreated);
-        }, 2000);
-    }
-
-    // Новая функция ряда при каждом запросе (а не одна общая на всё время работы)
-    function makeGenresRow() {
+    function genresLoader() {
         var fn = function (call) {
-            log('genresRow вызван');
-            tilesCreated = 0;
-            try {
-                var payload = {
-                    title: 'Жанры: случайная подборка',
-                    results: GENRE_TILES.map(genreTile),
-                    params: { items: { view: 20, mapping: 'line' } }
-                };
-                call(payload);
-                log('genresRow: call(payload) выполнен, карточек =', payload.results.length);
-                checkDom('после genresRow');
-            } catch (e) {
-                log('genresRow ERROR', String(e && e.message || e));
-                call({ title: 'Жанры', results: [] });
-            }
+            call({
+                title: 'Жанры: случайная подборка',
+                results: GENRE_TILES.map(genreTile),
+                params: { items: { view: CONFIG.rowSize, mapping: 'line' } }
+            });
         };
-        fn.__surs_spread = 'rus_genres_buttons'; // та же метка, что у остальных рядов
+        fn.__surs_spread = 'rus_genres_buttons';
         return fn;
     }
 
-    function buildUrl(row) {
-        var type = row.type === 'tv' ? 'tv' : 'movie';
-        var url = 'discover/' + type + '?with_origin_country=RU' +
-            '&with_original_language=ru' +
-            '&sort_by=' + row.sort +
-            '&vote_count.gte=' + (row.minVotes || CONFIG.minVotes) +
-            '&vote_average.gte=' + CONFIG.minRating +
-            '&include_adult=false';
-        if (row.randomPage) url += '&page=' + rand(1, 5);
-        return url;
-    }
-
-    function empty(title) {
-        return { title: title, results: [] };
-    }
-
-    function loader(row) {
-        return function (call) {
-            var owner = Lampa.Api.sources.tmdb;
-            owner.get(buildUrl(row), {}, function (json) {
-                if (!json || !Array.isArray(json.results)) return call(empty(row.title));
-                json.title = row.title;
-                json.results = shuffle(json.results.slice()).slice(0, 20);
-                call(json);
-            }, function () {
-                call(empty(row.title));
-            }, { life: CONFIG.cacheLife });
-        };
-    }
-
-    function register() {
-        var idx = shuffle(CONFIG.indexes.slice());
-
-        ROWS.forEach(function (row, i) {
-            var loaderFn = loader(row);
-            loaderFn.__surs_spread = row.name;
-
-            Lampa.ContentRows.add({
-                index: idx[i % idx.length],
-                name: row.name,
-                title: row.title,
-                screen: ['main'],
-                call: function () {
-                    return loaderFn;
-                }
-            });
-        });
-    }
-
-    function registerGenres() {
+    function addRow(name, title, index, createLoader) {
         Lampa.ContentRows.add({
-            index: CONFIG.genresIndex,
-            name: 'rus_genres_buttons',
-            title: 'Жанры',
+            index: index,
+            name: name,
+            title: title,
             screen: ['main'],
-            call: function (params, screen) {
-                log('Lampa запросила ряд жанров; screen =', screen, '; params =', params);
-                return makeGenresRow();
-            }
+            call: createLoader
         });
     }
 
     function start() {
-        if (!window.Lampa || !Lampa.ContentRows || !Lampa.Api || !Lampa.Api.sources || !Lampa.Api.sources.tmdb) {
-            return;
-        }
-        register();
-        registerGenres();
+        if (!window.Lampa || !Lampa.ContentRows || !Lampa.Api || !Lampa.Api.sources || !tmdb()) return;
+
+        var indexes = shuffle(CONFIG.indexes.slice());
+
+        ROWS.forEach(function (row, i) {
+            var loader = rowLoader(row);
+            addRow(row.name, row.title, indexes[i % indexes.length], function () {
+                return loader;
+            });
+        });
+
+        addRow('rus_genres_buttons', 'Жанры', CONFIG.genresIndex, genresLoader);
         registerMixSource();
-        log('плагин запущен, genresIndex =', CONFIG.genresIndex);
     }
 
     if (window.appready) start();
