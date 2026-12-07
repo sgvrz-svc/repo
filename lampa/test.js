@@ -71,6 +71,9 @@
         '.rus-genre-tile{width:12.75em!important}',
         '.rus-genre-tile .card__view{height:6.4em!important;padding-bottom:0!important;border-radius:1em;display:flex;align-items:center;justify-content:center;overflow:hidden}',
         '.rus-genre-tile .card__title,.rus-genre-tile .card__age,.rus-genre-tile .card__img{display:none!important}',
+        '.rus-genre-tile .card__view{border:0.4em solid transparent;box-sizing:border-box}',
+        '.rus-genre-tile.focus .card__view,.rus-genre-tile.hover .card__view{border:0.4em solid rgb(255,255,255)!important}',
+        '.rus-genre-tile.focus .card__view::after,.rus-genre-tile.hover .card__view::after{top:-0.6em!important;left:-0.6em!important;right:-0.6em!important;bottom:-0.6em!important;border-width:0.4em!important;border-color:rgb(255,255,255)!important}',
         '.rus-genre-tile__text{color:#fff;font-size:1.6em;font-weight:700;text-align:center;padding:0 .5em;text-shadow:0 2px 6px rgba(0,0,0,.35);line-height:1.15}'
     ].join('');
 
