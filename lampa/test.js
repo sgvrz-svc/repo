@@ -1,9 +1,3 @@
-/*
- * SURS RUS ROWS — дополнительные ряды с российскими фильмами на главной странице.
- * Ряды добавляются через штатный Lampa.ContentRows (тот же механизм, что у surs_rows.js),
- * поэтому выводятся внутри существующей главной SURS, а не на отдельной странице.
- * Порядок: ряды ставятся между рядами SURS (индексы 4, 6, 8, 10, 12 ...).
- */
 (function () {
     'use strict';
 
@@ -11,14 +5,12 @@
     window.surs_rus_rows_ready = true;
 
     var CONFIG = {
-        cacheLife: 1000 * 60 * 30,   // кеш запросов 30 минут
-        minVotes: 30,                // минимальное число голосов
-        minRating: 4.0,              // минимальный рейтинг
-        // индексы рядов: между рядами SURS (3, 5, 7, 9, 11)
-        indexes: [4, 6, 8, 10, 12, 14, 16, 18, 20, 22]
+        cacheLife: 1000 * 60 * 30,                      // кеш запросов 30 минут
+        minVotes: 30,                                   // минимальное число голосов
+        minRating: 4.0,                                 // минимальный рейтинг
+        indexes: [4, 6, 8, 10, 12, 14, 16, 18, 20, 22]  // индексы рядов: (3, 5, 7, 9, 11)
     };
 
-    // Ряды русских фильмов и сериалов: разная сортировка — получаются разные подборки
     var ROWS = [
         { name: 'rus_mix_new',     title: 'Российские фильмы: новинки', sort: 'primary_release_date.desc' },
         { name: 'rus_tv_new',      title: 'Российские сериалы: новинки', type: 'tv', sort: 'first_air_date.desc' },
@@ -32,8 +24,6 @@
         { name: 'rus_mix_revenue', title: 'Российские фильмы: кассовые сборы', sort: 'revenue.desc' }
     ];
 
-    /* ===== Кнопки жанров в первом ряду ===== */
-    // Открывают случайную подборку жанра: и русские, и зарубежные фильмы
     var GENRE_TILES = [
         { id: 28,    title: 'Боевик', grad: 'linear-gradient(135deg,#ff512f,#dd2476)' },
         { id: 35,    title: 'Комедия', grad: 'linear-gradient(135deg,#f7971e,#ffd200)' },
@@ -51,7 +41,7 @@
 
     var RANDOM_SORTS = ['popularity.desc', 'vote_average.desc', 'vote_count.desc', 'revenue.desc', 'primary_release_date.desc'];
 
-    var RUS_SHARE = 0.35;   // доля русских фильмов в смешанной подборке
+    var RUS_SHARE = 0.5;
     var MIX_SOURCE = 'rus_genre_mix';
 
     function genreUrl(genreId, origin) {
@@ -62,7 +52,6 @@
             '&include_adult=false';
     }
 
-    // Смешивает русские и зарубежные фильмы одного жанра в один список
     function mixGenre(genreId, page, done) {
         var owner = Lampa.Api.sources.tmdb;
         var ru = [], other = [], left = 2;
@@ -189,7 +178,6 @@
         return { title: title, results: [] };
     }
 
-    // Загрузчик ряда — тот же контракт, что row() в surs.js
     function loader(row) {
         return function (call) {
             var owner = Lampa.Api.sources.tmdb;
@@ -225,7 +213,7 @@
 
     function registerGenres() {
         Lampa.ContentRows.add({
-            index: 2,              // самый первый ряд, перед рядами SURS
+            index: 0,
             name: 'rus_genres_buttons',
             title: 'Жанры',
             screen: ['main'],
@@ -237,13 +225,11 @@
 
     function start() {
         if (!window.Lampa || !Lampa.ContentRows || !Lampa.Api || !Lampa.Api.sources || !Lampa.Api.sources.tmdb) {
-            console.error('SURS RUS ROWS', 'Lampa не готова');
             return;
         }
-        registerMixSource();
         register();
         registerGenres();
-        console.log('SURS RUS ROWS: ряды добавлены');
+        registerMixSource();
     }
 
     if (window.appready) start();
