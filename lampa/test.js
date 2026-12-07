@@ -112,6 +112,22 @@
         });
     }
 
+    var GENRE_CSS = [
+        '.rus-genre-tile{width:12.75em!important}',
+        '.rus-genre-tile .card__view{height:6.4em!important;padding-bottom:0!important;border-radius:1em;display:flex;align-items:center;justify-content:center;overflow:hidden}',
+        '.rus-genre-tile .card__title,.rus-genre-tile .card__age,.rus-genre-tile .card__img{display:none!important}',
+        '.rus-genre-tile.focus .card__view,.rus-genre-tile.hover .card__view{outline:0.35em solid rgb(255,255,255)!important;outline-offset:0.5em!important}',
+        '.rus-genre-tile__text{color:#fff;font-size:1.6em;font-weight:700;text-align:center;padding:0 .5em;text-shadow:0 2px 6px rgba(0,0,0,.35);line-height:1.15}'
+    ].join('');
+
+    function addGenreStyles() {
+        if (document.getElementById('rus-genre-css')) return;
+        var style = document.createElement('style');
+        style.id = 'rus-genre-css';
+        style.textContent = GENRE_CSS;
+        document.head.appendChild(style);
+    }
+
     function genreTile(genre) {
         return {
             source: 'custom',
