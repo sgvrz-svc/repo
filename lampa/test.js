@@ -10,14 +10,24 @@
         minRating: 4.0,                                 // минимальный рейтинг
         indexes: [4, 6, 8, 10, 12, 14, 16, 18, 20, 22], // индексы рядов: (3, 5, 7, 9, 11)
         genresIndex: 1,                                 // позиция ряда жанров
-        debug: true                                     // логи в консоль, после отладки поставьте false
+        debug: true,                                    // логи в консоль
+        screenLog: true                                 // дублировать ключевые логи всплывашками на экране
     };
 
+    var logCounter = 0;
+
     function log() {
-        if (!CONFIG.debug || !window.console) return;
+        if (!CONFIG.debug) return;
         var args = Array.prototype.slice.call(arguments);
-        args.unshift('[rus]');
-        console.log.apply(console, args);
+        var text = args.map(function (a) {
+            if (typeof a === 'string') return a;
+            try { return JSON.stringify(a); } catch (e) { return String(a); }
+        }).join(' ');
+        logCounter++;
+        if (window.console) console.log('[rus #' + logCounter + ']', text);
+        if (CONFIG.screenLog && window.Lampa && Lampa.Noty && Lampa.Noty.show) {
+            try { Lampa.Noty.show('[rus #' + logCounter + '] ' + text); } catch (e) {}
+        }
     }
 
     var ROWS = [
@@ -138,9 +148,9 @@
         document.head.appendChild(style);
     }
 
-    function genreTile(genre) {
-        var built = false; // защита от повторного onCreate на одной и той же карточке
+    var tilesCreated = 0;
 
+    function genreTile(genre) {
         return {
             source: 'custom',
             id: 'rus_genre_' + genre.id,
@@ -152,8 +162,7 @@
                     onCreate: function () {
                         try {
                             addGenreStyles();
-                            if (built) return;
-                            built = true;
+                            tilesCreated++;
 
                             this.html.addClass('rus-genre-tile');
                             var view = this.html.find('.card__view');
@@ -163,7 +172,7 @@
                             text.textContent = genre.title;
                             view.appendChild(text);
                         } catch (e) {
-                            console.log('[rus] genre tile onCreate error', e);
+                            log('tile onCreate ERROR', String(e && e.message || e));
                         }
                     },
                     onlyEnter: function () { openRandomGenre(genre); }
@@ -172,20 +181,36 @@
         };
     }
 
-    function genresRow(call) {
-        log('genresRow called');
-        try {
-            call({
-                title: 'Жанры: случайная подборка',
-                results: GENRE_TILES.map(genreTile),
-                params: { items: { view: 20, mapping: 'line' } }
-            });
-        } catch (e) {
-            log('genresRow error', e);
-            call({ title: 'Жанры', results: [] });
-        }
+    // Проверка: попали ли плитки в DOM после построения ряда
+    function checkDom(stage) {
+        setTimeout(function () {
+            var n = document.querySelectorAll('.rus-genre-tile').length;
+            log(stage + ': плиток в DOM =', n, ', создано onCreate =', tilesCreated);
+        }, 2000);
     }
-    genresRow.__surs_spread = 'rus_genres_buttons'; // та же метка, что у остальных рядов
+
+    // Новая функция ряда при каждом запросе (а не одна общая на всё время работы)
+    function makeGenresRow() {
+        var fn = function (call) {
+            log('genresRow вызван');
+            tilesCreated = 0;
+            try {
+                var payload = {
+                    title: 'Жанры: случайная подборка',
+                    results: GENRE_TILES.map(genreTile),
+                    params: { items: { view: 20, mapping: 'line' } }
+                };
+                call(payload);
+                log('genresRow: call(payload) выполнен, карточек =', payload.results.length);
+                checkDom('после genresRow');
+            } catch (e) {
+                log('genresRow ERROR', String(e && e.message || e));
+                call({ title: 'Жанры', results: [] });
+            }
+        };
+        fn.__surs_spread = 'rus_genres_buttons'; // та же метка, что у остальных рядов
+        return fn;
+    }
 
     function buildUrl(row) {
         var type = row.type === 'tv' ? 'tv' : 'movie';
@@ -212,7 +237,6 @@
                 json.results = shuffle(json.results.slice()).slice(0, 20);
                 call(json);
             }, function () {
-                log('row load error', row.name);
                 call(empty(row.title));
             }, { life: CONFIG.cacheLife });
         };
@@ -243,9 +267,9 @@
             name: 'rus_genres_buttons',
             title: 'Жанры',
             screen: ['main'],
-            call: function () {
-                log('genres call() requested');
-                return genresRow;
+            call: function (params, screen) {
+                log('Lampa запросила ряд жанров; screen =', screen, '; params =', params);
+                return makeGenresRow();
             }
         });
     }
@@ -257,7 +281,7 @@
         register();
         registerGenres();
         registerMixSource();
-        log('started, genres index =', CONFIG.genresIndex);
+        log('плагин запущен, genresIndex =', CONFIG.genresIndex);
     }
 
     if (window.appready) start();
