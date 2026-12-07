@@ -8,8 +8,17 @@
         cacheLife: 1000 * 60 * 30,                      // кеш запросов 30 минут
         minVotes: 30,                                   // минимальное число голосов
         minRating: 4.0,                                 // минимальный рейтинг
-        indexes: [4, 6, 8, 10, 12, 14, 16, 18, 20, 22]  // индексы рядов: (3, 5, 7, 9, 11)
+        indexes: [4, 6, 8, 10, 12, 14, 16, 18, 20, 22], // индексы рядов: (3, 5, 7, 9, 11)
+        genresIndex: 1,                                 // позиция ряда жанров (если пропадает, попробуйте 2 или 3)
+        debug: true                                     // логи в консоль, после отладки поставьте false
     };
+
+    function log() {
+        if (!CONFIG.debug || !window.console) return;
+        var args = Array.prototype.slice.call(arguments);
+        args.unshift('[rus]');
+        console.log.apply(console, args);
+    }
 
     var ROWS = [
         { name: 'rus_mix_new',     title: 'Российские фильмы: новинки', sort: 'primary_release_date.desc' },
@@ -118,6 +127,8 @@
     }
 
     function genreTile(genre) {
+        var built = false; // защита от повторного onCreate на одной и той же карточке
+
         return {
             source: 'custom',
             id: 'rus_genre_' + genre.id,
@@ -128,6 +139,9 @@
                 emit: {
                     onCreate: function () {
                         addGenreStyles();
+                        if (built) return;
+                        built = true;
+
                         this.html.addClass('rus-genre-tile');
                         var view = this.html.find('.card__view');
                         view.style.background = genre.grad;
@@ -143,11 +157,17 @@
     }
 
     function genresRow(call) {
-        call({
-            title: 'Жанры: случайная подборка',
-            results: GENRE_TILES.map(genreTile),
-            params: { items: { view: 20, mapping: 'line' } }
-        });
+        log('genresRow called');
+        try {
+            call({
+                title: 'Жанры: случайная подборка',
+                results: GENRE_TILES.map(genreTile),
+                params: { items: { view: 20, mapping: 'line' } }
+            });
+        } catch (e) {
+            log('genresRow error', e);
+            call({ title: 'Жанры', results: [] });
+        }
     }
 
     function rand(min, max) {
@@ -187,6 +207,7 @@
                 json.results = shuffle(json.results.slice()).slice(0, 20);
                 call(json);
             }, function () {
+                log('row load error', row.name);
                 call(empty(row.title));
             }, { life: CONFIG.cacheLife });
         };
@@ -213,11 +234,12 @@
 
     function registerGenres() {
         Lampa.ContentRows.add({
-            index: 0,
+            index: CONFIG.genresIndex,
             name: 'rus_genres_buttons',
             title: 'Жанры',
             screen: ['main'],
             call: function () {
+                log('genres call() requested');
                 return genresRow;
             }
         });
@@ -230,6 +252,7 @@
         register();
         registerGenres();
         registerMixSource();
+        log('started, genres index =', CONFIG.genresIndex);
     }
 
     if (window.appready) start();
