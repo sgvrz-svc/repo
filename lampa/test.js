@@ -9,7 +9,7 @@
         minVotes: 30,                                   // минимальное число голосов
         minRating: 4.0,                                 // минимальный рейтинг
         indexes: [4, 6, 8, 10, 12, 14, 16, 18, 20, 22], // индексы рядов: (3, 5, 7, 9, 11)
-        genresIndex: 5,                                 // позиция ряда жанров (если пропадает, попробуйте 2 или 3)
+        genresIndex: 1,                                 // позиция ряда жанров
         debug: true                                     // логи в консоль, после отладки поставьте false
     };
 
@@ -52,6 +52,18 @@
 
     var RUS_SHARE = 0.5;
     var MIX_SOURCE = 'rus_genre_mix';
+
+    function rand(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(arr) {
+        for (var i = arr.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
+    }
 
     function genreUrl(genreId, origin) {
         return 'discover/movie?with_genres=' + genreId +
@@ -138,17 +150,21 @@
                 module: Lampa.Maker.module('Card').only('Card', 'Callback'),
                 emit: {
                     onCreate: function () {
-                        addGenreStyles();
-                        if (built) return;
-                        built = true;
+                        try {
+                            addGenreStyles();
+                            if (built) return;
+                            built = true;
 
-                        this.html.addClass('rus-genre-tile');
-                        var view = this.html.find('.card__view');
-                        view.style.background = genre.grad;
-                        var text = document.createElement('div');
-                        text.className = 'rus-genre-tile__text';
-                        text.textContent = genre.title;
-                        view.appendChild(text);
+                            this.html.addClass('rus-genre-tile');
+                            var view = this.html.find('.card__view');
+                            view.style.background = genre.grad;
+                            var text = document.createElement('div');
+                            text.className = 'rus-genre-tile__text';
+                            text.textContent = genre.title;
+                            view.appendChild(text);
+                        } catch (e) {
+                            console.log('[rus] genre tile onCreate error', e);
+                        }
                     },
                     onlyEnter: function () { openRandomGenre(genre); }
                 }
@@ -169,18 +185,7 @@
             call({ title: 'Жанры', results: [] });
         }
     }
-
-    function rand(min, max) {
-        return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-
-    function shuffle(arr) {
-        for (var i = arr.length - 1; i > 0; i--) {
-            var j = Math.floor(Math.random() * (i + 1));
-            var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
-        }
-        return arr;
-    }
+    genresRow.__surs_spread = 'rus_genres_buttons'; // та же метка, что у остальных рядов
 
     function buildUrl(row) {
         var type = row.type === 'tv' ? 'tv' : 'movie';
