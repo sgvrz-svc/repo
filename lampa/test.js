@@ -12,20 +12,24 @@
 
     var CONFIG = {
         cacheLife: 1000 * 60 * 30,   // кеш запросов 30 минут
-        minVotes: 50,                // минимальное число голосов
-        minRating: 6.0,              // минимальный рейтинг
+        minVotes: 30,                // минимальное число голосов
+        minRating: 4.0,              // минимальный рейтинг
         // индексы рядов: между рядами SURS (3, 5, 7, 9, 11)
-        indexes: [4, 6, 8, 10, 12, 14]
+        indexes: [4, 6, 8, 10, 12, 14, 16, 18, 20, 22]
     };
 
     // Ряды русских фильмов: разная сортировка — получаются разные подборки
     var ROWS = [
-        { name: 'rus_mix_popular', title: 'Российские фильмы: популярные', sort: 'popularity.desc' },
-        { name: 'rus_mix_rating',  title: 'Российские фильмы: высокий рейтинг', sort: 'vote_average.desc', minVotes: 300 },
-        { name: 'rus_mix_votes',   title: 'Российские фильмы: много голосов', sort: 'vote_count.desc' },
         { name: 'rus_mix_new',     title: 'Российские фильмы: новинки', sort: 'primary_release_date.desc' },
+        { name: 'rus_tv_new',      title: 'Российские сериалы: новинки', type: 'tv', sort: 'first_air_date.desc' },
+        { name: 'rus_mix_popular', title: 'Российские фильмы: популярные', sort: 'popularity.desc' },
+        { name: 'rus_tv_popular',  title: 'Российские сериалы: популярные', type: 'tv', sort: 'popularity.desc' },
+        { name: 'rus_mix_rating',  title: 'Российские фильмы: высокий рейтинг', sort: 'vote_average.desc', minVotes: 300 },
+        { name: 'rus_tv_rating',   title: 'Российские сериалы: высокий рейтинг', type: 'tv', sort: 'vote_average.desc', minVotes: 300 },
+        { name: 'rus_mix_random',  title: 'Российские фильмы: подборка', sort: 'popularity.desc', randomPage: true },
+        { name: 'rus_tv_random',   title: 'Российские сериалы: подборка', type: 'tv', sort: 'popularity.desc', randomPage: true }
+        { name: 'rus_mix_votes',   title: 'Российские фильмы: много голосов', sort: 'vote_count.desc' },
         { name: 'rus_mix_revenue', title: 'Российские фильмы: кассовые сборы', sort: 'revenue.desc' },
-        { name: 'rus_mix_random',  title: 'Российские фильмы: подборка', sort: 'popularity.desc', randomPage: true }
     ];
 
     function rand(min, max) {
@@ -41,7 +45,8 @@
     }
 
     function buildUrl(row) {
-        var url = 'discover/movie?with_origin_country=RU' +
+        var type = row.type === 'tv' ? 'tv' : 'movie';
+        var url = 'discover/' + type + '?with_origin_country=RU' +
             '&with_original_language=ru' +
             '&sort_by=' + row.sort +
             '&vote_count.gte=' + (row.minVotes || CONFIG.minVotes) +
