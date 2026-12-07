@@ -35,18 +35,18 @@
     /* ===== Кнопки жанров в первом ряду ===== */
     // Открывают случайную подборку жанра: и русские, и зарубежные фильмы
     var GENRE_TILES = [
-        { id: 28,    title: 'Боевик' },
-        { id: 35,    title: 'Комедия' },
-        { id: 18,    title: 'Драма' },
-        { id: 53,    title: 'Триллер' },
-        { id: 27,    title: 'Ужасы' },
-        { id: 878,   title: 'Фантастика' },
-        { id: 10749, title: 'Мелодрама' },
-        { id: 80,    title: 'Криминал' },
-        { id: 12,    title: 'Приключения' },
-        { id: 14,    title: 'Фэнтези' },
-        { id: 16,    title: 'Мультфильмы' },
-        { id: 99,    title: 'Документальные' }
+        { id: 28,    title: 'Боевик', grad: 'linear-gradient(135deg,#ff512f,#dd2476)' },
+        { id: 35,    title: 'Комедия', grad: 'linear-gradient(135deg,#f7971e,#ffd200)' },
+        { id: 18,    title: 'Драма', grad: 'linear-gradient(135deg,#373b44,#4286f4)' },
+        { id: 53,    title: 'Триллер', grad: 'linear-gradient(135deg,#232526,#414345)' },
+        { id: 27,    title: 'Ужасы', grad: 'linear-gradient(135deg,#141e30,#8e0e00)' },
+        { id: 878,   title: 'Фантастика', grad: 'linear-gradient(135deg,#00c6ff,#0072ff)' },
+        { id: 10749, title: 'Мелодрама', grad: 'linear-gradient(135deg,#ee9ca7,#ffdde1)' },
+        { id: 80,    title: 'Криминал', grad: 'linear-gradient(135deg,#434343,#000000)' },
+        { id: 12,    title: 'Приключения', grad: 'linear-gradient(135deg,#11998e,#38ef7d)' },
+        { id: 14,    title: 'Фэнтези', grad: 'linear-gradient(135deg,#7f00ff,#e100ff)' },
+        { id: 16,    title: 'Мультфильмы', grad: 'linear-gradient(135deg,#fc4a1a,#f7b733)' },
+        { id: 99,    title: 'Документальные', grad: 'linear-gradient(135deg,#136a8a,#267871)' }
     ];
 
     var RANDOM_SORTS = ['popularity.desc', 'vote_average.desc', 'vote_count.desc', 'revenue.desc', 'primary_release_date.desc'];
@@ -56,16 +56,30 @@
         var url = 'discover/movie?with_genres=' + genre.id +
             '&sort_by=' + sort +
             '&vote_count.gte=' + CONFIG.minVotes +
-            '&include_adult=false' +
-            '&page=' + rand(1, 10);
+            '&include_adult=false';
         Lampa.Activity.push({
             url: url,
             title: genre.title,
             component: 'category_full',
             source: 'tmdb',
             card_type: true,
-            page: 1
+            page: rand(1, 10)
         });
+    }
+
+    var GENRE_CSS = [
+        '.rus-genre-tile{width:12.75em!important}',
+        '.rus-genre-tile .card__view{height:6.4em!important;padding-bottom:0!important;border-radius:1em;display:flex;align-items:center;justify-content:center;overflow:hidden}',
+        '.rus-genre-tile .card__title,.rus-genre-tile .card__age,.rus-genre-tile .card__img{display:none!important}',
+        '.rus-genre-tile__text{color:#fff;font-size:1.6em;font-weight:700;text-align:center;padding:0 .5em;text-shadow:0 2px 6px rgba(0,0,0,.35);line-height:1.15}'
+    ].join('');
+
+    function addGenreStyles() {
+        if (document.getElementById('rus-genre-css')) return;
+        var style = document.createElement('style');
+        style.id = 'rus-genre-css';
+        style.textContent = GENRE_CSS;
+        document.head.appendChild(style);
     }
 
     function genreTile(genre) {
@@ -78,12 +92,14 @@
                 module: Lampa.Maker.module('Card').only('Card', 'Callback'),
                 emit: {
                     onCreate: function () {
-                        this.html.addClass('surs-tile');
-                        this.html.find('.card__img').replaceWith(document.createElement('div'));
-                        var name = document.createElement('div');
-                        name.className = 'surs-tile__name';
-                        name.textContent = genre.title;
-                        this.html.find('.card__view').appendChild(name);
+                        addGenreStyles();
+                        this.html.addClass('rus-genre-tile');
+                        var view = this.html.find('.card__view');
+                        view.style.background = genre.grad;
+                        var text = document.createElement('div');
+                        text.className = 'rus-genre-tile__text';
+                        text.textContent = genre.title;
+                        view.appendChild(text);
                     },
                     onlyEnter: function () { openRandomGenre(genre); }
                 }
