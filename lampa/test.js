@@ -1,16 +1,33 @@
+/*
+ * SURS RUS ROWS — дополнительные ряды с российскими фильмами на главной странице.
+ * Ряды добавляются через штатный Lampa.ContentRows (тот же механизм, что у surs_rows.js),
+ * поэтому выводятся внутри существующей главной SURS, а не на отдельной странице.
+ * Порядок: ряды ставятся между рядами SURS (индексы 4, 6, 8, 10, 12 ...).
+ */
 (function () {
     'use strict';
 
-    // ===== Настройки =====
-    var TMDB_KEY   = '950bc07845bd2bd8f7911baac80efbb7'; // ключ с https://www.themoviedb.org/settings/api
-    var API        = 'https://api.themoviedb.org/3';
-    var LANG       = 'ru-RU';
-    var RUS_RATIO  = 0.3;   // доля русских фильмов в подборке (0..1)
-    var PAGE_MAX   = 5;     // случайная страница выборки, чтобы подборки отличались
-    var MIN_VOTES  = 1000;  // порог количества голосов (признак «IMDB-уровня» популярности)
-    var MIN_RATING = 6.5;   // минимальный рейтинг
+    if (window.surs_rus_rows_ready) return;
+    window.surs_rus_rows_ready = true;
 
-    // ===== Утилиты =====
+    var CONFIG = {
+        cacheLife: 1000 * 60 * 30,   // кеш запросов 30 минут
+        minVotes: 50,                // минимальное число голосов
+        minRating: 6.0,              // минимальный рейтинг
+        // индексы рядов: между рядами SURS (3, 5, 7, 9, 11)
+        indexes: [4, 6, 8, 10, 12, 14]
+    };
+
+    // Ряды русских фильмов: разная сортировка — получаются разные подборки
+    var ROWS = [
+        { name: 'rus_mix_popular', title: 'Российские фильмы: популярные', sort: 'popularity.desc' },
+        { name: 'rus_mix_rating',  title: 'Российские фильмы: высокий рейтинг', sort: 'vote_average.desc', minVotes: 300 },
+        { name: 'rus_mix_votes',   title: 'Российские фильмы: много голосов', sort: 'vote_count.desc' },
+        { name: 'rus_mix_new',     title: 'Российские фильмы: новинки', sort: 'primary_release_date.desc' },
+        { name: 'rus_mix_revenue', title: 'Российские фильмы: кассовые сборы', sort: 'revenue.desc' },
+        { name: 'rus_mix_random',  title: 'Российские фильмы: подборка', sort: 'popularity.desc', randomPage: true }
+    ];
+
     function rand(min, max) {
         return Math.floor(Math.random() * (max - min + 1)) + min;
     }
@@ -23,124 +40,66 @@
         return arr;
     }
 
-    function toQuery(params) {
-        return Object.keys(params).map(function (k) {
-            return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
-        }).join('&');
+    function buildUrl(row) {
+        var url = 'discover/movie?with_origin_country=RU' +
+            '&with_original_language=ru' +
+            '&sort_by=' + row.sort +
+            '&vote_count.gte=' + (row.minVotes || CONFIG.minVotes) +
+            '&vote_average.gte=' + CONFIG.minRating +
+            '&include_adult=false';
+        if (row.randomPage) url += '&page=' + rand(1, 5);
+        return url;
     }
 
-    function discover(extra) {
-        var base = {
-            api_key: TMDB_KEY,
-            language: LANG,
-            sort_by: 'vote_count.desc',
-            'vote_count.gte': MIN_VOTES,
-            'vote_average.gte': MIN_RATING,
-            include_adult: false,
-            page: rand(1, PAGE_MAX)
+    function empty(title) {
+        return { title: title, results: [] };
+    }
+
+    // Загрузчик ряда — тот же контракт, что row() в surs.js
+    function loader(row) {
+        return function (call) {
+            var owner = Lampa.Api.sources.tmdb;
+            owner.get(buildUrl(row), {}, function (json) {
+                if (!json || !Array.isArray(json.results)) return call(empty(row.title));
+                json.title = row.title;
+                json.results = shuffle(json.results.slice()).slice(0, 20);
+                call(json);
+            }, function () {
+                call(empty(row.title));
+            }, { life: CONFIG.cacheLife });
         };
-        Object.keys(extra || {}).forEach(function (k) { base[k] = extra[k]; });
-        return API + '/discover/movie?' + toQuery(base);
     }
 
-    function fetchResults(url) {
-        return fetch(url)
-            .then(function (r) { return r.json(); })
-            .then(function (d) { return d.results || []; })
-            .catch(function () { return []; });
-    }
+    function register() {
+        var idx = shuffle(CONFIG.indexes.slice());
 
-    // ===== Пулы фильмов =====
-    // «IMDB-подобные» — популярные зарубежные фильмы
-    function imdbPool() {
-        return fetchResults(discover({ 'with_original_language': 'en' }));
-    }
+        ROWS.forEach(function (row, i) {
+            var loaderFn = loader(row);
+            loaderFn.__surs_spread = row.name;
 
-    // Русские фильмы — по стране происхождения и языку оригинала
-    function russianPool() {
-        return fetchResults(discover({
-            with_origin_country: 'RU',
-            with_original_language: 'ru'
-        }));
-    }
-
-    // ===== Смешивание =====
-    function mix(imdb, rus, ratio) {
-        imdb = shuffle(imdb.slice());
-        rus  = shuffle(rus.slice());
-
-        var out = [], i = 0, r = 0, seen = {};
-
-        while (i < imdb.length || r < rus.length) {
-            var pick;
-            if (r < rus.length && (i >= imdb.length || Math.random() < ratio)) {
-                pick = rus[r++];
-            } else {
-                pick = imdb[i++];
-            }
-            if (pick && !seen[pick.id]) {
-                seen[pick.id] = true;
-                out.push(pick);
-            }
-        }
-        return out;
-    }
-
-    function buildRow() {
-        return Promise.all([imdbPool(), russianPool()]).then(function (res) {
-            return mix(res[0], res[1], RUS_RATIO);
+            Lampa.ContentRows.add({
+                index: idx[i % idx.length],
+                name: row.name,
+                title: row.title,
+                screen: ['main'],
+                call: function () {
+                    return loaderFn;
+                }
+            });
         });
     }
 
-    // ===== Вставка в главную страницу Lampa =====
-    // Lampa отдаёт подборки через Lampa.Api; оборачиваем запрос списка фильмов.
-    function patchHome() {
-        if (!window.Lampa || !Lampa.Api || !Lampa.Api.sources || !Lampa.Api.sources.tmdb) return;
-
-        var src = Lampa.Api.sources.tmdb;
-        if (src.__imdbRusMix) return;
-        src.__imdbRusMix = true;
-
-        var originalList = src.list;
-
-        src.list = function (params, oncomplete, onerror) {
-            // Перехватываем только подборки главной страницы
-            if (!params || !params.url || params.url.indexOf('discover/movie') === -1) {
-                return originalList.apply(this, arguments);
-            }
-
-            buildRow().then(function (items) {
-                oncomplete({
-                    results: items,
-                    page: 1,
-                    total_pages: 1,
-                    total_results: items.length
-                });
-            }).catch(function () {
-                originalList.call(src, params, oncomplete, onerror);
-            });
-        };
-    }
-
-    // ===== Старт =====
     function start() {
-        if (window.imdb_rus_mix_ready) return;
-        window.imdb_rus_mix_ready = true;
-
-        patchHome();
-
-        // Обновляем подборку при каждом нажатии «Главная»
-        if (Lampa.Listener) {
-            Lampa.Listener.follow('activity', function (e) {
-                if (e.type === 'start' && e.component === 'main') patchHome();
-            });
+        if (!window.Lampa || !Lampa.ContentRows || !Lampa.Api || !Lampa.Api.sources || !Lampa.Api.sources.tmdb) {
+            console.error('SURS RUS ROWS', 'Lampa не готова');
+            return;
         }
+        register();
+        console.log('SURS RUS ROWS: ряды добавлены');
     }
 
     if (window.appready) start();
-    else if (window.Lampa && Lampa.Listener) {
-        Lampa.Listener.follow('app', function (e) {
-            if (e.type === 'ready') start();
-        });
-    }
+    else Lampa.Listener.follow('app', function (e) {
+        if (e.type === 'ready') start();
+    });
 })();
