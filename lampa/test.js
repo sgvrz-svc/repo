@@ -51,38 +51,65 @@
 
     var RANDOM_SORTS = ['popularity.desc', 'vote_average.desc', 'vote_count.desc', 'revenue.desc', 'primary_release_date.desc'];
 
-    function openRandomGenre(genre) {
-        var sort = RANDOM_SORTS[rand(0, RANDOM_SORTS.length - 1)];
-        var url = 'discover/movie?with_genres=' + genre.id +
-            '&sort_by=' + sort +
+    var RUS_SHARE = 0.35;   // доля русских фильмов в смешанной подборке
+    var MIX_SOURCE = 'rus_genre_mix';
+
+    function genreUrl(genreId, origin) {
+        return 'discover/movie?with_genres=' + genreId +
+            (origin ? '&with_origin_country=RU&with_original_language=ru' : '') +
+            '&sort_by=' + RANDOM_SORTS[rand(0, RANDOM_SORTS.length - 1)] +
             '&vote_count.gte=' + CONFIG.minVotes +
             '&include_adult=false';
-        Lampa.Activity.push({
-            url: url,
-            title: genre.title,
-            component: 'category_full',
-            source: 'tmdb',
-            card_type: true,
-            page: rand(1, 10)
+    }
+
+    // Смешивает русские и зарубежные фильмы одного жанра в один список
+    function mixGenre(genreId, page, done) {
+        var owner = Lampa.Api.sources.tmdb;
+        var ru = [], other = [], left = 2;
+
+        function finish() {
+            if (--left > 0) return;
+            var out = [], i = 0, r = 0, seen = {};
+            shuffle(ru); shuffle(other);
+            while (i < other.length || r < ru.length) {
+                var pick = (r < ru.length && (i >= other.length || Math.random() < RUS_SHARE))
+                    ? ru[r++] : other[i++];
+                if (pick && !seen[pick.id]) { seen[pick.id] = true; out.push(pick); }
+            }
+            done({ results: out, page: page, total_pages: 50, total_results: out.length });
+        }
+
+        function load(url, fn) {
+            owner.get(url + '&page=' + page, {}, function (json) {
+                if (json && Array.isArray(json.results)) fn(json.results);
+                finish();
+            }, finish, { life: CONFIG.cacheLife });
+        }
+
+        load(genreUrl(genreId, true), function (items) { ru = items; });
+        load(genreUrl(genreId, false), function (items) {
+            other = items.filter(function (m) { return m.original_language !== 'ru'; });
         });
     }
 
-    var GENRE_CSS = [
-        '.rus-genre-tile{width:12.75em!important}',
-        '.rus-genre-tile .card__view{height:6.4em!important;padding-bottom:0!important;border-radius:1em;display:flex;align-items:center;justify-content:center;overflow:hidden}',
-        '.rus-genre-tile .card__title,.rus-genre-tile .card__age,.rus-genre-tile .card__img{display:none!important}',
-        '.rus-genre-tile .card__view{border:0.4em solid transparent;box-sizing:border-box}',
-        '.rus-genre-tile.focus .card__view,.rus-genre-tile.hover .card__view{border:0.4em solid rgb(255,255,255)!important}',
-        '.rus-genre-tile.focus .card__view::after,.rus-genre-tile.hover .card__view::after{top:-0.6em!important;left:-0.6em!important;right:-0.6em!important;bottom:-0.6em!important;border-width:0.4em!important;border-color:rgb(255,255,255)!important}',
-        '.rus-genre-tile__text{color:#fff;font-size:1.6em;font-weight:700;text-align:center;padding:0 .5em;text-shadow:0 2px 6px rgba(0,0,0,.35);line-height:1.15}'
-    ].join('');
+    function registerMixSource() {
+        var src = Object.assign({}, Lampa.Api.sources.tmdb);
+        src.list = function (params, oncomplete, onerror) {
+            mixGenre(params.genre || params.url, params.page || 1, oncomplete);
+        };
+        Lampa.Api.sources[MIX_SOURCE] = src;
+    }
 
-    function addGenreStyles() {
-        if (document.getElementById('rus-genre-css')) return;
-        var style = document.createElement('style');
-        style.id = 'rus-genre-css';
-        style.textContent = GENRE_CSS;
-        document.head.appendChild(style);
+    function openRandomGenre(genre) {
+        Lampa.Activity.push({
+            url: String(genre.id),
+            genre: genre.id,
+            title: genre.title,
+            component: 'category_full',
+            source: MIX_SOURCE,
+            card_type: true,
+            page: rand(1, 5)
+        });
     }
 
     function genreTile(genre) {
@@ -197,6 +224,7 @@
             console.error('SURS RUS ROWS', 'Lampa не готова');
             return;
         }
+        registerMixSource();
         register();
         registerGenres();
         console.log('SURS RUS ROWS: ряды добавлены');
