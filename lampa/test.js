@@ -1,9 +1,3 @@
-/*
- * SURS RUS ROWS — дополнительные ряды с российскими фильмами на главной странице.
- * Ряды добавляются через штатный Lampa.ContentRows (тот же механизм, что у surs_rows.js),
- * поэтому выводятся внутри существующей главной SURS, а не на отдельной странице.
- * Порядок: ряды ставятся между рядами SURS (индексы 4, 6, 8, 10, 12 ...).
- */
 (function () {
     'use strict';
 
@@ -18,7 +12,6 @@
         indexes: [4, 6, 8, 10, 12, 14, 16, 18, 20, 22]
     };
 
-    // Ряды русских фильмов: разная сортировка — получаются разные подборки
     var ROWS = [
         { name: 'rus_mix_new',     title: 'Российские фильмы: новинки', sort: 'primary_release_date.desc' },
         { name: 'rus_tv_new',      title: 'Российские сериалы: новинки', type: 'tv', sort: 'first_air_date.desc' },
@@ -60,7 +53,6 @@
         return { title: title, results: [] };
     }
 
-    // Загрузчик ряда — тот же контракт, что row() в surs.js
     function loader(row) {
         return function (call) {
             var owner = Lampa.Api.sources.tmdb;
@@ -96,11 +88,9 @@
 
     function start() {
         if (!window.Lampa || !Lampa.ContentRows || !Lampa.Api || !Lampa.Api.sources || !Lampa.Api.sources.tmdb) {
-            console.error('SURS RUS ROWS', 'Lampa не готова');
             return;
         }
         register();
-        console.log('SURS RUS ROWS: ряды добавлены');
     }
 
     if (window.appready) start();
