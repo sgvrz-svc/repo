@@ -260,4 +260,3 @@
         if (e.type === 'ready') start();
     });
 })();
-
