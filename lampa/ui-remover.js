@@ -8,7 +8,7 @@
     const RULES = [
         { container: '.head',                    selector: '.head__backward',                                     },
         { container: '.head',                    selector: '.head__logo-icon',                                    },
-        { container: '.head',                    selector: '.head__menu-icon',                                    },
+        // { container: '.head',                    selector: '.head__menu-icon',                                    },
         { container: '.head',                    selector: '.head__markers',                                      },
         { container: '.head',                    selector: '.head__time' ,                                        },
         { container: '.head__actions',           selector: '.black-friday__button',                               },
