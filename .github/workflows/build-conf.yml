@@ -38,8 +38,9 @@ jobs:
             printf '\n# Rules\n' >> "$out"
             # дополнительное правило только для папки sgu
             if [ "$name" = "sgu" ]; then
-              echo 'RULE-SET,https://sgvrz-svc.github.io/repo/shadowrocket/list/reject.list,REJECT' >> "$out"
+              echo 'RULE-SET,https://sgvrz-svc.github.io/repo/shadowrocket/reject.list,REJECT' >> "$out"
             fi
+            echo 'RULE-SET,https://sgvrz-svc.github.io/repo/shadowrocket/direct.list,DIRECT' >> "$out"
             echo 'FINAL,PROXY' >> "$out"
           done
 
