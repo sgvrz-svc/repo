@@ -3,8 +3,7 @@ name: Build base.conf
 on:
   push:
     paths:
-      - 'shadowrocket/core.conf'
-      - 'shadowrocket/*/base.conf'
+      - 'shadowrocket/*'
       - '.github/workflows/build-conf.yml'
   workflow_dispatch:
 
