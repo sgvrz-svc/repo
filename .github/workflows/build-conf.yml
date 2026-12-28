@@ -1,0 +1,45 @@
+name: Build base.conf
+
+on:
+  push:
+    paths:
+      - 'shadowrocket/core.conf'
+      - 'shadowrocket/*/base.conf'
+      - '.github/workflows/build-conf.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-conf-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build base.conf
+        working-directory: shadowrocket
+        run: |
+          shopt -s nullglob
+          for out in */base.conf; do
+            name=$(basename "$(dirname "$out")")
+            # в строке dns-server меняем /query/device на /query/<имя папки>
+            sed "/^dns-server[[:space:]]*=/ s#/query/device#/query/${name}#g" core.conf | awk 1 > "$out"
+            printf '\n# Rules\nFINAL,PROXY\n' >> "$out"
+          done
+
+      - name: Commit and push
+        working-directory: shadowrocket
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- '*/base.conf'
+          if git diff --cached --quiet; then
+            echo "Изменений нет"
+          else
+            git commit -m "Build base.conf"
+            git push
+          fi
