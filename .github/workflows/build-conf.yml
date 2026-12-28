@@ -35,7 +35,12 @@ jobs:
             else
               sed -i "/^\[Host\]/i ${url}\n" "$out"
             fi
-            printf '\n# Rules\nFINAL,PROXY\n' >> "$out"
+            printf '\n# Rules\n' >> "$out"
+            # дополнительное правило только для папки sgu
+            if [ "$name" = "sgu" ]; then
+              echo 'RULE-SET,https://sgvrz-svc.github.io/repo/shadowrocket/list/reject.list,REJECT' >> "$out"
+            fi
+            echo 'FINAL,PROXY' >> "$out"
           done
 
       - name: Commit and push
