@@ -28,6 +28,13 @@ jobs:
             name=$(basename "$(dirname "$out")")
             # в строке dns-server меняем /query/device на /query/<имя папки>
             sed "/^dns-server[[:space:]]*=/ s#/query/device#/query/${name}#g" core.conf | awk 1 > "$out"
+            # update-url ведёт на файл из этой же папки
+            url="update-url = https://sgvrz-svc.github.io/repo/shadowrocket/${name}/base.conf"
+            if grep -q '^update-url[[:space:]]*=' "$out"; then
+              sed -i "s#^update-url[[:space:]]*=.*#${url}#" "$out"
+            else
+              sed -i "/^\[Host\]/i ${url}\n" "$out"
+            fi
             printf '\n# Rules\nFINAL,PROXY\n' >> "$out"
           done
 
